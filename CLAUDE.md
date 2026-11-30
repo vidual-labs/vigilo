@@ -131,6 +131,9 @@ via `LandingPageProbeService`) → `RunClientChecks` (`CheckRunner` builds a
   `v-note-*`) and the Blade components; accent colour is `brand-*`, never a
   raw `teal-*`. A pill always needs a tone (`v-badge` alone has a
   currentColor ring).
+- **Keep it plain.** No KPI/stat-card rows with big numbers and no cards
+  or rows with a coloured side or top stripe (owner, 2026-11-30: reads as
+  generic AI design). Counts are inline text; severity is the pill.
 - **Agent rules live in `AgentToolbox`, not in the doors.** MCP and REST
   only translate. New agent abilities need: a scope, a method there, a tool
   definition in `McpServer::tools()`, a REST route, tests for the refusals,

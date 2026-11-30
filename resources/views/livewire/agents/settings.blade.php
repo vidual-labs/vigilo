@@ -27,12 +27,13 @@
         </div>
     @endif
 
-    <div class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <x-kpi-card :label="__('Active findings')" :value="$stats['active']" />
-        <x-kpi-card :label="__('Analysed by AI')" :value="$stats['analysed']" tone="brand" />
-        <x-kpi-card :label="__('Client briefings')" :value="$stats['briefings']" tone="brand" />
-        <x-kpi-card :label="__('Last analysis')" :value="$stats['last'] ? \Illuminate\Support\Carbon::parse($stats['last'])->locale(app()->getLocale())->diffForHumans() : '—'" />
-    </div>
+    <p class="mb-5 text-sm text-slate-600 dark:text-slate-300">
+        {{ __(':done of :total analysed by an AI agent', ['done' => $stats['analysed'], 'total' => $stats['active']]) }}
+        · {{ trans_choice(':count client briefing|:count client briefings', $stats['briefings'], ['count' => $stats['briefings']]) }}
+        @if ($stats['last'])
+            · {{ __('Last analysis') }} {{ \Illuminate\Support\Carbon::parse($stats['last'])->locale(app()->getLocale())->diffForHumans() }}
+        @endif
+    </p>
 
     <div class="grid gap-5 lg:grid-cols-3">
         <div class="space-y-5 lg:col-span-2">

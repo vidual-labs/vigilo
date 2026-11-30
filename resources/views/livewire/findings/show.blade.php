@@ -8,8 +8,7 @@
         <span aria-hidden="true">←</span> {{ __('All findings') }}
     </a>
 
-    <div class="v-card relative mb-5 overflow-hidden p-5 pl-6">
-        <span class="absolute inset-y-0 left-0 w-1 {{ $finding->status->isActive() ? $finding->severity->dotClasses() : 'bg-slate-200 dark:bg-slate-700' }}" aria-hidden="true"></span>
+    <div class="v-card mb-5 p-5">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="min-w-0">
                 <div class="mb-2 flex flex-wrap items-center gap-1.5">
@@ -55,7 +54,7 @@
     <div class="grid gap-5 lg:grid-cols-3">
         <div class="space-y-5 lg:col-span-2">
             @if ($analysis)
-                <section class="v-card overflow-hidden border-l-4 border-l-brand-500 dark:border-l-brand-500">
+                <section class="v-card">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ __('AI analysis') }}</h2>

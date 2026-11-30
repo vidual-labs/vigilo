@@ -48,10 +48,10 @@ user-facing change gets an entry under **Unreleased**.
 - **New interface, matched to lodgely.** vigilo now uses lodgely's design
   system — sticky top bar with a *Settings* menu (Notifications, AI agents &
   API, Users), light/dark and EN/DE pill switches, rounded cards, ring pills
-  with status dots, KPI cards — with its own teal accent and a new logo and
-  favicon. The findings inbox has clickable KPI cards per severity, labelled
-  filters and a severity marker on every row; the finding page has a header
-  card and a timeline history; sign-in pages and the digest and alert mails
+  with status dots — with its own teal accent and a new logo and
+  favicon. The findings inbox has labelled filters and plain per-severity
+  counts that filter on click; the finding page has a header card and a
+  timeline history; sign-in pages and the digest and alert mails
   follow the same look. No function was removed. The theme switch is now
   light/dark (a browser without a saved choice still follows the system).
 

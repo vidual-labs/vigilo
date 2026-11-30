@@ -339,9 +339,6 @@
     "Copy": "Kopieren",
     "Copied": "Kopiert",
     "The commands below now contain this token, until you leave the page.": "Die Befehle unten enthalten jetzt dieses Token, bis Sie die Seite verlassen.",
-    "Active findings": "Aktive Befunde",
-    "Analysed by AI": "Von KI analysiert",
-    "Client briefings": "Kunden-Briefings",
     "Last analysis": "Letzte Analyse",
     "Tokens": "Tokens",
     "One token per agent. Only a hash is stored; if a token is lost, revoke it and create a new one.": "Ein Token pro Agent. Gespeichert wird nur ein Hash; geht ein Token verloren, widerrufen Sie es und erstellen Sie ein neues.",
@@ -373,7 +370,6 @@
     "Recent agent activity": "Letzte Agenten-Aktivität",
     "revoked token": "widerrufenes Token",
     "No agent has connected yet.": "Bisher hat sich kein Agent verbunden.",
-    "No agent has worked through these yet.": "Bisher hat kein Agent diese durchgearbeitet.",
     "Search": "Suche",
     ":count finding matches|:count findings match": ":count Befund passt|:count Befunde passen",
     "by AI agent": "durch KI-Agent",
@@ -384,5 +380,7 @@
     "Recommended next steps": "Empfohlene nächste Schritte",
     "Light/dark mode is switched in the header and remembered per browser.": "Hell/Dunkel wird in der Kopfzeile umgeschaltet und pro Browser gemerkt.",
     "AI briefing": "KI-Briefing",
-    "First": "Zuerst"
+    "First": "Zuerst",
+    ":done of :total analysed by an AI agent": ":done von :total von einem KI-Agenten analysiert",
+    ":count client briefing|:count client briefings": ":count Kunden-Briefing|:count Kunden-Briefings"
 }

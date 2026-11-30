@@ -1,6 +1,6 @@
 @props(['briefing', 'canDiscard' => false])
 {{-- An AI agent's briefing for one client: headline, summary, ordered priorities with links to their findings. --}}
-<section {{ $attributes->merge(['class' => 'v-card overflow-hidden border-l-4 border-l-brand-500 dark:border-l-brand-500']) }}>
+<section {{ $attributes->merge(['class' => 'v-card']) }}>
     <div class="flex flex-wrap items-start justify-between gap-3 px-5 pt-4">
         <div class="min-w-0">
             <div class="mb-1.5 flex flex-wrap items-center gap-2">

@@ -53,23 +53,13 @@ enum Severity: string
         };
     }
 
-    /** Solid colour for dots, the row marker and KPI bars. */
+    /** Solid colour for the dot in pills and counts. */
     public function dotClasses(): string
     {
         return match ($this) {
             self::Info => 'bg-sky-500',
             self::Warning => 'bg-amber-500',
             self::Critical => 'bg-rose-500',
-        };
-    }
-
-    /** Tone name of the matching KPI card. */
-    public function tone(): string
-    {
-        return match ($this) {
-            self::Info => 'sky',
-            self::Warning => 'amber',
-            self::Critical => 'rose',
         };
     }
 

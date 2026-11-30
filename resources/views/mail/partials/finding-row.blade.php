@@ -6,7 +6,7 @@
     $analysis = $finding->relationLoaded('analysis') ? $finding->analysis : null;
 @endphp
 <tr>
-    <td style="padding:12px 0 12px 12px;border-bottom:1px solid #f1f5f9;border-left:3px solid {{ $fg }};vertical-align:top;">
+    <td style="padding:12px 0;border-bottom:1px solid #f1f5f9;vertical-align:top;">
         <span style="{{ $pill }}background:{{ $bg }};color:{{ $fg }};border:1px solid {{ $ring }};">{{ $finding->severity->label() }}</span>
         @if ($isNew ?? false)
             <span style="{{ $pill }}background:#f0fdfa;color:#115e59;border:1px solid #99f6e4;">{{ __('New') }}</span>

@@ -19,19 +19,25 @@
         </x-slot:actions>
     </x-page-header>
 
-    {{-- KPI row: open findings per severity (click to filter) and how far the AI agent got. --}}
-    <div class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    {{-- Open findings per severity: plain counts that double as a quick filter. --}}
+    <div class="mb-4 flex flex-wrap items-center gap-x-1 gap-y-2 text-sm">
         @foreach ($severities as $s)
             @php($sev = $s->value)
-            <button type="button" wire:click="$set('severity', '{{ $severity === $sev ? '' : $sev }}')" wire:key="kpi-{{ $sev }}"
-                    class="rounded-xl text-left focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none"
-                    aria-pressed="{{ $severity === $sev ? 'true' : 'false' }}">
-                <x-kpi-card :label="__('Open').' · '.$s->label()" :value="$counts[$sev] ?? 0" :tone="$s->tone()" :active="$severity === $sev"
-                            class="hover:border-slate-300 dark:hover:border-slate-600" />
+            <button type="button" wire:click="$set('severity', '{{ $severity === $sev ? '' : $sev }}')" wire:key="count-{{ $sev }}"
+                    aria-pressed="{{ $severity === $sev ? 'true' : 'false' }}"
+                    @class([
+                        'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800',
+                        'bg-slate-100 font-medium text-slate-900 dark:bg-slate-800 dark:text-slate-100' => $severity === $sev,
+                        'text-slate-600 dark:text-slate-400' => $severity !== $sev,
+                    ])>
+                <span class="h-1.5 w-1.5 rounded-full {{ $s->dotClasses() }}" aria-hidden="true"></span>
+                <span class="font-semibold text-slate-900 tabular-nums dark:text-slate-100">{{ $counts[$sev] ?? 0 }}</span>
+                {{ __('Open') }} · {{ $s->label() }}
             </button>
         @endforeach
-        <x-kpi-card :label="__('Analysed by AI')" :value="$analysed.' / '.$activeTotal" tone="brand"
-                    :hint="$activeTotal > 0 && $analysed === 0 ? __('No agent has worked through these yet.') : null" />
+        @if ($activeTotal > 0)
+            <span class="ml-auto text-xs text-slate-500 dark:text-slate-400">{{ __(':done of :total analysed by an AI agent', ['done' => $analysed, 'total' => $activeTotal]) }}</span>
+        @endif
     </div>
 
     @if ($briefing)
@@ -116,9 +122,7 @@
                 @foreach ($findings as $finding)
                     @php($analysis = $finding->analysis)
                     <li wire:key="finding-{{ $finding->id }}"
-                        class="relative flex flex-wrap gap-3 py-3.5 pr-4 pl-5 transition-colors first:rounded-t-xl hover:bg-slate-50 sm:flex-nowrap dark:hover:bg-slate-800/50">
-                        {{-- Severity marker: the row reads at a glance, before the pill. --}}
-                        <span class="absolute inset-y-0 left-0 w-1 {{ $finding->status->isActive() ? $finding->severity->dotClasses() : 'bg-slate-200 dark:bg-slate-700' }} {{ $loop->first ? 'rounded-tl-xl' : '' }}" aria-hidden="true"></span>
+                        class="flex flex-wrap gap-3 px-4 py-3.5 transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-slate-50 sm:flex-nowrap dark:hover:bg-slate-800/50">
                         @if ($this->canOperate())
                             <input type="checkbox" wire:model.live="selected" value="{{ $finding->id }}" class="v-check mt-1" aria-label="{{ __('Select') }}">
                         @endif
