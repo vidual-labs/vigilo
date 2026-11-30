@@ -233,6 +233,7 @@ class AgentToolbox
             'reopen' => $finding->statusSetByAgent() && $finding->status !== FindingStatus::Open
                 ? $this->actions->reopen($finding, $token, $reason)
                 : throw AgentException::conflict('Only a finding an agent acknowledged or snoozed can be reopened by an agent.'),
+            default => throw new AgentException('Unknown action.'),
         };
 
         $finding->refresh()->load('statusEvent');
