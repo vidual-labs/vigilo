@@ -45,6 +45,29 @@ return [
         'daily_run_at' => env('VIGILO_DAILY_RUN_AT', '06:00'),
     ],
 
+    // AI agents work through the findings from outside: vigilo calls no LLM
+    // itself. An agent connects to POST /mcp (Model Context Protocol) or the
+    // REST API under /api/v1 with a token from Settings → AI agents & API.
+    // See docs/AGENTS.md.
+    'agent' => [
+        // Off = both endpoints answer 404, whatever tokens exist.
+        'enabled' => (bool) env('VIGILO_AGENT_API_ENABLED', true),
+        // Language agents are asked to write in (analyses, briefings, reasons).
+        // Empty = APP_LOCALE.
+        'language' => env('VIGILO_AGENT_LANGUAGE'),
+        // Longest snooze an agent may set. Operators can snooze up to 90 days.
+        'max_snooze_days' => (int) env('VIGILO_AGENT_MAX_SNOOZE_DAYS', 7),
+        // Critical findings can be acknowledged by an agent, never snoozed,
+        // unless this is switched on.
+        'snooze_critical' => (bool) env('VIGILO_AGENT_SNOOZE_CRITICAL', false),
+        // Requests per minute and token.
+        'rate_limit' => (int) env('VIGILO_AGENT_RATE_LIMIT', 120),
+        // Minutes between the end of the scheduled run and the digest, so an
+        // agent on its own schedule has time to write the analyses and
+        // briefings the digest then includes. 0 = send at once.
+        'digest_delay_minutes' => (int) env('VIGILO_AGENT_DIGEST_DELAY_MINUTES', 0),
+    ],
+
     // First operator, created on first boot by the Docker entrypoint
     // (`php artisan vigilo:admin:ensure`). Leave the password empty to have a
     // strong one generated and printed once in `docker compose logs app`.

@@ -1,3 +1,8 @@
+@php
+    $openStatus = \App\Domain\Findings\Enums\FindingStatus::Open;
+    $snoozed = \App\Domain\Findings\Enums\FindingStatus::Snoozed;
+    $filtered = $client || $severity || $check || $platform || $q || $status !== 'active';
+@endphp
 <div>
     <x-page-header :title="__('Findings')" :subtitle="__('Everything vigilo found broken or wasting money, across all clients.')">
         <x-slot:actions>
@@ -14,113 +19,161 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="mb-4 grid grid-cols-3 gap-3">
-        @foreach (['critical', 'warning', 'info'] as $sev)
-            @php $enum = \App\Domain\Findings\Enums\Severity::from($sev); @endphp
-            <button type="button" wire:click="$set('severity', '{{ $severity === $sev ? '' : $sev }}')"
-                    @class(['v-card flex items-center justify-between px-4 py-3 text-left transition hover:border-slate-300 dark:hover:border-slate-600', 'ring-2 ring-teal-500' => $severity === $sev])>
-                <span class="text-sm text-slate-600 dark:text-slate-300">{{ __('Open') }} · {{ $enum->label() }}</span>
-                <span class="text-2xl font-semibold tabular-nums">{{ $counts[$sev] ?? 0 }}</span>
+    {{-- KPI row: open findings per severity (click to filter) and how far the AI agent got. --}}
+    <div class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        @foreach ($severities as $s)
+            @php($sev = $s->value)
+            <button type="button" wire:click="$set('severity', '{{ $severity === $sev ? '' : $sev }}')" wire:key="kpi-{{ $sev }}"
+                    class="rounded-xl text-left focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none"
+                    aria-pressed="{{ $severity === $sev ? 'true' : 'false' }}">
+                <x-kpi-card :label="__('Open').' · '.$s->label()" :value="$counts[$sev] ?? 0" :tone="$s->tone()" :active="$severity === $sev"
+                            class="hover:border-slate-300 dark:hover:border-slate-600" />
             </button>
         @endforeach
+        <x-kpi-card :label="__('Analysed by AI')" :value="$analysed.' / '.$activeTotal" tone="brand"
+                    :hint="$activeTotal > 0 && $analysed === 0 ? __('No agent has worked through these yet.') : null" />
     </div>
 
-    <div class="v-card mb-4 p-3">
-        <div class="grid grid-cols-2 gap-2 md:grid-cols-6">
-            <input type="search" wire:model.live.debounce.400ms="q" placeholder="{{ __('Search…') }}" class="v-input col-span-2 md:col-span-1">
-            <select wire:model.live="client" class="v-input" aria-label="{{ __('Client') }}">
-                <option value="">{{ __('All clients') }}</option>
-                @foreach ($clients as $c)
-                    <option value="{{ $c->id }}">{{ $c->name }}</option>
-                @endforeach
-            </select>
-            <select wire:model.live="severity" class="v-input" aria-label="{{ __('Severity') }}">
-                <option value="">{{ __('All severities') }}</option>
-                @foreach ($severities as $s)
-                    <option value="{{ $s->value }}">{{ $s->label() }}</option>
-                @endforeach
-            </select>
-            <select wire:model.live="status" class="v-input" aria-label="{{ __('Status') }}">
-                <option value="active">{{ __('Open + acknowledged') }}</option>
-                @foreach ($statuses as $s)
-                    <option value="{{ $s->value }}">{{ $s->label() }}</option>
-                @endforeach
-                <option value="all">{{ __('All statuses') }}</option>
-            </select>
-            <select wire:model.live="check" class="v-input" aria-label="{{ __('Check') }}">
-                <option value="">{{ __('All checks') }}</option>
-                @foreach ($checks as $key)
-                    <option value="{{ $key }}">{{ __('checks.'.$key.'.name') }}</option>
-                @endforeach
-            </select>
-            <select wire:model.live="platform" class="v-input" aria-label="{{ __('Platform') }}">
-                <option value="">{{ __('All platforms') }}</option>
-                @foreach ($platforms as $p)
-                    <option value="{{ $p->value }}">{{ $p->label() }}</option>
-                @endforeach
-            </select>
+    @if ($briefing)
+        <x-ai-briefing :briefing="$briefing" class="mb-5" />
+    @endif
+
+    <div class="v-card mb-5 p-4">
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+            <div class="col-span-2 md:col-span-3 lg:col-span-1">
+                <label class="v-label" for="f-q">{{ __('Search') }}</label>
+                <input id="f-q" type="search" wire:model.live.debounce.400ms="q" placeholder="{{ __('Search…') }}" class="v-input">
+            </div>
+            <div>
+                <label class="v-label" for="f-client">{{ __('Client') }}</label>
+                <select id="f-client" wire:model.live="client" class="v-input">
+                    <option value="">{{ __('All clients') }}</option>
+                    @foreach ($clients as $c)
+                        <option value="{{ $c->id }}">{{ $c->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="v-label" for="f-severity">{{ __('Severity') }}</label>
+                <select id="f-severity" wire:model.live="severity" class="v-input">
+                    <option value="">{{ __('All severities') }}</option>
+                    @foreach ($severities as $s)
+                        <option value="{{ $s->value }}">{{ $s->label() }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="v-label" for="f-status">{{ __('Status') }}</label>
+                <select id="f-status" wire:model.live="status" class="v-input">
+                    <option value="active">{{ __('Open + acknowledged') }}</option>
+                    @foreach ($statuses as $s)
+                        <option value="{{ $s->value }}">{{ $s->label() }}</option>
+                    @endforeach
+                    <option value="all">{{ __('All statuses') }}</option>
+                </select>
+            </div>
+            <div>
+                <label class="v-label" for="f-check">{{ __('Check') }}</label>
+                <select id="f-check" wire:model.live="check" class="v-input">
+                    <option value="">{{ __('All checks') }}</option>
+                    @foreach ($checks as $key)
+                        <option value="{{ $key }}">{{ __('checks.'.$key.'.name') }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="v-label" for="f-platform">{{ __('Platform') }}</label>
+                <select id="f-platform" wire:model.live="platform" class="v-input">
+                    <option value="">{{ __('All platforms') }}</option>
+                    @foreach ($platforms as $p)
+                        <option value="{{ $p->value }}">{{ $p->label() }}</option>
+                    @endforeach
+                </select>
+            </div>
         </div>
-        @if ($client || $severity || $check || $platform || $q || $status !== 'active')
-            <button type="button" wire:click="resetFilters" class="mt-2 text-xs text-teal-700 hover:underline dark:text-teal-400">{{ __('Reset filters') }}</button>
+        @if ($filtered)
+            <div class="mt-3 flex items-center gap-3 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+                <span class="text-slate-500 dark:text-slate-400">{{ trans_choice(':count finding matches|:count findings match', $findings->total(), ['count' => $findings->total()]) }}</span>
+                <button type="button" wire:click="resetFilters" class="v-link">{{ __('Reset filters') }}</button>
+            </div>
         @endif
     </div>
 
     @if ($this->canOperate() && count($selected) > 0)
-        <div class="mb-3 flex flex-wrap items-center gap-2 rounded-md bg-slate-900 px-3 py-2 text-sm text-white dark:bg-slate-100 dark:text-slate-900">
-            <span class="mr-2">{{ __(':count selected', ['count' => count($selected)]) }}</span>
-            <button type="button" wire:click="bulk('acknowledge')" class="rounded bg-white/15 px-2 py-1 hover:bg-white/25 dark:bg-slate-900/10">{{ __('Acknowledge') }}</button>
-            <button type="button" wire:click="bulk('snooze')" class="rounded bg-white/15 px-2 py-1 hover:bg-white/25 dark:bg-slate-900/10">{{ __('Snooze 7 days') }}</button>
-            <button type="button" wire:click="bulk('resolve')" class="rounded bg-white/15 px-2 py-1 hover:bg-white/25 dark:bg-slate-900/10">{{ __('Resolve') }}</button>
+        <div class="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm text-white shadow-sm dark:bg-slate-700">
+            <span class="mr-2 font-medium">{{ __(':count selected', ['count' => count($selected)]) }}</span>
+            <button type="button" wire:click="bulk('acknowledge')" class="rounded-md bg-white/15 px-2.5 py-1 transition-colors hover:bg-white/25">{{ __('Acknowledge') }}</button>
+            <button type="button" wire:click="bulk('snooze')" class="rounded-md bg-white/15 px-2.5 py-1 transition-colors hover:bg-white/25">{{ __('Snooze 7 days') }}</button>
+            <button type="button" wire:click="bulk('resolve')" class="rounded-md bg-white/15 px-2.5 py-1 transition-colors hover:bg-white/25">{{ __('Resolve') }}</button>
         </div>
     @endif
 
-    <div class="v-card overflow-hidden">
+    <div class="v-card">
         @if ($findings->isEmpty())
             <x-empty :title="__('Nothing to see here.')" :text="__('No findings match these filters. When a check spots a problem it shows up here — and in tomorrow\'s digest.')" />
         @else
             <ul class="divide-y divide-slate-100 dark:divide-slate-800">
                 @foreach ($findings as $finding)
-                    <li wire:key="finding-{{ $finding->id }}" class="flex flex-wrap gap-3 px-4 py-3 sm:flex-nowrap hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                    @php($analysis = $finding->analysis)
+                    <li wire:key="finding-{{ $finding->id }}"
+                        class="relative flex flex-wrap gap-3 py-3.5 pr-4 pl-5 transition-colors first:rounded-t-xl hover:bg-slate-50 sm:flex-nowrap dark:hover:bg-slate-800/50">
+                        {{-- Severity marker: the row reads at a glance, before the pill. --}}
+                        <span class="absolute inset-y-0 left-0 w-1 {{ $finding->status->isActive() ? $finding->severity->dotClasses() : 'bg-slate-200 dark:bg-slate-700' }} {{ $loop->first ? 'rounded-tl-xl' : '' }}" aria-hidden="true"></span>
                         @if ($this->canOperate())
-                            <input type="checkbox" wire:model.live="selected" value="{{ $finding->id }}" class="mt-1 rounded border-slate-300 dark:border-slate-700" aria-label="{{ __('Select') }}">
+                            <input type="checkbox" wire:model.live="selected" value="{{ $finding->id }}" class="v-check mt-1" aria-label="{{ __('Select') }}">
                         @endif
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <x-severity :severity="$finding->severity" />
-                                @if ($finding->status !== \App\Domain\Findings\Enums\FindingStatus::Open)
+                                @if ($finding->status !== $openStatus)
                                     <x-status-badge :status="$finding->status" />
+                                    @if ($finding->status->isActive() && $finding->statusSetByAgent())
+                                        <span class="text-xs text-brand-700 dark:text-brand-400">{{ __('by AI agent') }}</span>
+                                    @endif
                                 @endif
                                 @if ($finding->opened_at->greaterThan(now()->subDay()) && $finding->status->isActive())
-                                    <span class="v-badge bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200">{{ __('New') }}</span>
+                                    <span class="v-badge v-tone-brand">{{ __('New') }}</span>
+                                @endif
+                                @if ($finding->platform)
+                                    <x-platform-badge :platform="$finding->platform" />
                                 @endif
                                 <span class="text-xs text-slate-500 dark:text-slate-400">{{ $finding->client?->name }} · {{ $finding->checkLabel() }}</span>
                             </div>
-                            <a href="{{ route('findings.show', $finding) }}" wire:navigate class="mt-1 block font-medium hover:underline">
+                            <a href="{{ route('findings.show', $finding) }}" wire:navigate class="mt-1.5 block font-medium text-slate-900 hover:underline dark:text-slate-100">
                                 {{ $finding->title() }}
                             </a>
-                            <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                            @if ($analysis && ! $analysis->isStaleFor($finding))
+                                <p class="mt-1 flex max-w-4xl gap-1.5 text-sm text-slate-600 dark:text-slate-300">
+                                    <svg class="mt-1 h-3 w-3 shrink-0 text-brand-600 dark:text-brand-400" viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="{{ __('AI agent') }}"><path d="M8 1.2 9.5 5.700a1.3 1.3 0 0 0 .8.800L14.8 8l-4.5 1.500a1.3 1.3 0 0 0-.8.800L8 14.800l-1.5-4.500a1.3 1.3 0 0 0-.8-.8L1.2 8l4.5-1.500a1.3 1.3 0 0 0 .8-.8L8 1.200Z"/></svg>
+                                    <span>{{ $analysis->summary }}</span>
+                                </p>
+                            @endif
+                            <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                 {{ __('Detected') }} <x-time :at="$finding->opened_at" />
                                 · {{ __('last seen') }} <x-time :at="$finding->last_detected_at" />
-                                @if ($finding->status === \App\Domain\Findings\Enums\FindingStatus::Snoozed && $finding->snoozed_until)
+                                @if ($finding->status === $snoozed && $finding->snoozed_until)
                                     · {{ __('snoozed until :date', ['date' => $finding->snoozed_until->setTimezone(config('vigilo.timezone'))->isoFormat('L')]) }}
                                 @endif
                             </div>
                         </div>
                         @if ($this->canOperate())
-                            <div class="ml-7 flex shrink-0 items-start gap-1 sm:ml-0" x-data="{ open: false }">
-                                @if ($finding->status === \App\Domain\Findings\Enums\FindingStatus::Open)
-                                    <button type="button" wire:click="acknowledge({{ $finding->id }})" class="v-btn-secondary px-2 py-1 text-xs">{{ __('Acknowledge') }}</button>
+                            <div class="ml-7 flex shrink-0 items-start gap-1.5 sm:ml-0" x-data="{ open: false }">
+                                @if ($finding->status === $openStatus)
+                                    <button type="button" wire:click="acknowledge({{ $finding->id }})" class="v-btn-secondary v-btn-sm">{{ __('Acknowledge') }}</button>
                                 @elseif ($finding->status->isActive())
-                                    <button type="button" wire:click="reopen({{ $finding->id }})" class="v-btn-secondary px-2 py-1 text-xs">{{ __('Reopen') }}</button>
+                                    <button type="button" wire:click="reopen({{ $finding->id }})" class="v-btn-secondary v-btn-sm">{{ __('Reopen') }}</button>
                                 @endif
                                 @if ($finding->status->isActive())
                                     <div class="relative">
-                                        <button type="button" @click="open = !open" @click.outside="open = false" class="v-btn-ghost text-xs" aria-label="{{ __('More') }}">⋯</button>
-                                        <div x-show="open" x-cloak class="absolute right-0 z-20 mt-1 w-44 rounded-md border border-slate-200 bg-white py-1 text-sm shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                                        <button type="button" @click="open = !open" @click.outside="open = false" class="v-btn-ghost v-btn-sm" aria-label="{{ __('More') }}" :aria-expanded="open">
+                                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></svg>
+                                        </button>
+                                        <div x-show="open" x-cloak x-transition.opacity.duration.100ms class="v-menu right-0 w-48">
                                             @foreach ($snoozeDays as $days)
-                                                <button type="button" wire:click="snooze({{ $finding->id }}, {{ $days }})" @click="open = false" class="block w-full px-3 py-1.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800">{{ trans_choice('Snooze :count day|Snooze :count days', $days, ['count' => $days]) }}</button>
+                                                <button type="button" wire:click="snooze({{ $finding->id }}, {{ $days }})" @click="open = false" class="v-menu-item">{{ trans_choice('Snooze :count day|Snooze :count days', $days, ['count' => $days]) }}</button>
                                             @endforeach
-                                            <button type="button" wire:click="resolve({{ $finding->id }})" @click="open = false" class="block w-full px-3 py-1.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800">{{ __('Mark resolved') }}</button>
+                                            <hr class="my-1 border-slate-100 dark:border-slate-800">
+                                            <button type="button" wire:click="resolve({{ $finding->id }})" @click="open = false" class="v-menu-item">{{ __('Mark resolved') }}</button>
                                         </div>
                                     </div>
                                 @endif
@@ -129,9 +182,11 @@
                     </li>
                 @endforeach
             </ul>
-            <div class="border-t border-slate-100 px-4 py-3 dark:border-slate-800">
-                {{ $findings->links('components.pagination') }}
-            </div>
+            @if ($findings->hasPages())
+                <div class="border-t border-slate-200 px-4 py-3 dark:border-slate-700/50">
+                    {{ $findings->links('components.pagination') }}
+                </div>
+            @endif
         @endif
     </div>
 </div>

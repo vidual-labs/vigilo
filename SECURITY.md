@@ -30,6 +30,13 @@ possible, crediting you unless you prefer otherwise.
   authorised server-side.
 - **Secrets.** Per-connection tokens and webhook secrets are encrypted with
   `APP_KEY`; tokens are never shown again after saving.
+- **AI agent tokens.** Tokens for the MCP endpoint and REST API (`/mcp`,
+  `/api/v1`) are stored as SHA-256 hashes, scoped, revocable and shown
+  once. A token can read findings and — depending on its scopes — write
+  analyses and acknowledge or snooze findings; it can never resolve one,
+  override an operator, or reach an ad platform. A way around those limits
+  is a vulnerability. See docs/AGENTS.md; `VIGILO_AGENT_API_ENABLED=false`
+  closes both endpoints.
 - **Outbound requests.** vigilo fetches landing pages (GET) and posts
   webhooks to URLs that **operators** enter. Operators are trusted to do
   this; if your network has sensitive internal services, restrict the

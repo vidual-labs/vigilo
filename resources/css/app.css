@@ -6,10 +6,38 @@
 /* Dark mode follows the `dark` class on <html> (set before first paint, see layouts). */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ | vigilo shares lodgely's design system (slate surfaces, rounded-xl cards,
+ | ring-inset pills, a sticky blurred top bar) and differs in one thing: the
+ | accent. lodgely's brand hue is blue (250), vigilo's is teal (~185). Use
+ | `brand-*` for anything accent-coloured, never a raw `teal-*`.
+ */
 @theme {
+    --color-brand-50: oklch(0.984 0.014 180.72);
+    --color-brand-100: oklch(0.953 0.051 180.8);
+    --color-brand-200: oklch(0.91 0.096 180.43);
+    --color-brand-300: oklch(0.855 0.138 181.07);
+    --color-brand-400: oklch(0.777 0.152 181.91);
+    --color-brand-500: oklch(0.704 0.14 182.5);
+    --color-brand-600: oklch(0.6 0.118 184.7);
+    --color-brand-700: oklch(0.511 0.096 186.39);
+    --color-brand-800: oklch(0.437 0.078 188.22);
+    --color-brand-900: oklch(0.386 0.063 188.42);
+    --color-brand-950: oklch(0.277 0.046 192.52);
+
     /* System fonts only: no third-party font requests from a GDPR-sensitive tool. */
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html {
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
 }
 
 [x-cloak] {
@@ -18,49 +46,155 @@
 
 /* Shared building blocks, as utilities so they can build on each other. */
 @utility v-input {
-    @apply block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/30 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-800/60;
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-800/50 dark:disabled:text-slate-400;
+}
+
+/* Compact variant for inputs that sit inside a table row or a toolbar. */
+@utility v-input-sm {
+    @apply v-input px-2.5 py-1.5 text-xs;
+}
+
+@utility v-check {
+    @apply h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600 focus:ring-brand-500 dark:border-slate-600;
 }
 
 @utility v-label {
-    @apply mb-1 block text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400;
+    @apply mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400;
+}
+
+/* Small caps heading above a group (mobile nav sections, evidence lists). */
+@utility v-eyebrow {
+    @apply text-[11px] font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500;
 }
 
 @utility v-btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition focus:ring-2 focus:ring-teal-500/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility v-btn-primary {
-    @apply v-btn bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500;
+    @apply v-btn bg-slate-900 text-white shadow-sm hover:bg-slate-800 dark:bg-brand-600 dark:hover:bg-brand-500;
 }
 
 @utility v-btn-secondary {
-    @apply v-btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+    @apply v-btn border border-slate-300 bg-white text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
 }
 
 @utility v-btn-danger {
-    @apply v-btn bg-rose-600 text-white hover:bg-rose-700;
+    @apply v-btn border border-rose-300 bg-white text-rose-700 hover:bg-rose-50 dark:border-rose-700 dark:bg-transparent dark:text-rose-300 dark:hover:bg-rose-950/40;
 }
 
 @utility v-btn-ghost {
-    @apply v-btn px-2 py-1 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800;
+    @apply v-btn px-2 py-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100;
+}
+
+/* Button sizes for table rows and card headers. */
+@utility v-btn-sm {
+    @apply rounded-md px-2.5 py-1 text-xs;
+}
+
+@utility v-link {
+    @apply font-medium text-brand-700 hover:underline dark:text-brand-400;
 }
 
 @utility v-card {
-    @apply rounded-lg border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900;
+    @apply rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700/50 dark:bg-slate-900;
+}
+
+/* Floating menu under a button (nav dropdowns, row actions). */
+@utility v-menu {
+    @apply absolute z-30 mt-1 rounded-lg border border-slate-200 bg-white p-1 text-sm shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/40;
+}
+
+@utility v-menu-item {
+    @apply block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800;
 }
 
 @utility v-table {
-    @apply min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800;
+    @apply min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-700/50;
+
+    & thead {
+        @apply bg-slate-50 dark:bg-slate-800/60;
+    }
 
     & th {
-        @apply px-3 py-2 text-left text-xs font-medium tracking-wide whitespace-nowrap text-slate-500 uppercase dark:text-slate-400;
+        @apply px-4 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-slate-500 dark:text-slate-400;
     }
 
     & td {
-        @apply px-3 py-2.5 align-top;
+        @apply px-4 py-3 align-top;
+    }
+
+    & tbody tr {
+        @apply transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50;
     }
 }
 
+/* Pills: `v-badge` for the shape plus one `v-tone-*` for the colour. */
 @utility v-badge {
-    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap;
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
+}
+
+@utility v-tone-slate {
+    @apply bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-500/30;
+}
+
+@utility v-tone-rose {
+    @apply bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-950/60 dark:text-rose-400 dark:ring-rose-500/30;
+}
+
+@utility v-tone-amber {
+    @apply bg-amber-50 text-amber-800 ring-amber-600/25 dark:bg-amber-950/60 dark:text-amber-400 dark:ring-amber-500/30;
+}
+
+@utility v-tone-sky {
+    @apply bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-950/60 dark:text-sky-400 dark:ring-sky-500/30;
+}
+
+@utility v-tone-emerald {
+    @apply bg-emerald-50 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-950/60 dark:text-emerald-400 dark:ring-emerald-500/30;
+}
+
+@utility v-tone-violet {
+    @apply bg-violet-50 text-violet-700 ring-violet-600/20 dark:bg-violet-950/60 dark:text-violet-400 dark:ring-violet-500/30;
+}
+
+@utility v-tone-blue {
+    @apply bg-blue-50 text-blue-700 ring-blue-600/20 dark:bg-blue-950/60 dark:text-blue-400 dark:ring-blue-500/30;
+}
+
+@utility v-tone-indigo {
+    @apply bg-indigo-50 text-indigo-700 ring-indigo-600/20 dark:bg-indigo-950/60 dark:text-indigo-400 dark:ring-indigo-500/30;
+}
+
+@utility v-tone-brand {
+    @apply bg-brand-50 text-brand-800 ring-brand-600/25 dark:bg-brand-950/60 dark:text-brand-300 dark:ring-brand-500/30;
+}
+
+@utility v-tone-solid {
+    @apply bg-slate-900 text-white ring-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:ring-slate-100;
+}
+
+/* Boxed notes: a one-time secret, a warning, a read-only hint. */
+@utility v-note {
+    @apply rounded-xl border px-4 py-3 text-sm;
+}
+
+@utility v-note-amber {
+    @apply v-note border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-200;
+}
+
+@utility v-note-emerald {
+    @apply v-note border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-300;
+}
+
+@utility v-note-rose {
+    @apply v-note border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/50 dark:bg-rose-950/40 dark:text-rose-200;
+}
+
+@utility v-note-slate {
+    @apply v-note border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700/50 dark:bg-slate-800/50 dark:text-slate-300;
+}
+
+@utility v-code {
+    @apply rounded-lg bg-slate-900 p-3 font-mono text-xs leading-relaxed text-slate-100 dark:bg-slate-950 dark:ring-1 dark:ring-slate-700/50;
 }

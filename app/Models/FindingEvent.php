@@ -10,7 +10,7 @@ class FindingEvent extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['finding_id', 'type', 'user_id', 'data', 'created_at'];
+    protected $fillable = ['finding_id', 'type', 'user_id', 'api_token_id', 'data', 'created_at'];
 
     protected function casts(): array
     {
@@ -31,5 +31,11 @@ class FindingEvent extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<ApiToken, $this> */
+    public function apiToken(): BelongsTo
+    {
+        return $this->belongsTo(ApiToken::class);
     }
 }

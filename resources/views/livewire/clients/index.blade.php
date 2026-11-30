@@ -7,20 +7,20 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="mb-3 flex flex-wrap items-center gap-3">
+    <div class="v-card mb-5 flex flex-wrap items-center gap-4 p-3">
         <input type="search" wire:model.live.debounce.300ms="q" placeholder="{{ __('Search clients…') }}" class="v-input max-w-xs">
         <label class="flex items-center gap-2 text-sm">
-            <input type="checkbox" wire:model.live="inactive" class="rounded border-slate-300 dark:border-slate-700">
+            <input type="checkbox" wire:model.live="inactive" class="v-check">
             {{ __('Show inactive') }}
         </label>
     </div>
 
-    <div class="v-card overflow-x-auto">
+    <div class="v-card overflow-hidden"><div class="overflow-x-auto">
         @if ($clients->isEmpty())
             <x-empty :title="__('No clients yet.')" :text="__('Add a client, connect its Google Ads and Meta accounts, and vigilo starts watching on the next run.')" />
         @else
             <table class="v-table">
-                <thead class="bg-slate-50 dark:bg-slate-800/50">
+                <thead>
                     <tr>
                         <th>{{ __('Client') }}</th>
                         <th>{{ __('Connections') }}</th>
@@ -34,8 +34,8 @@
                         @php($counts = $open[$client->id] ?? collect())
                         <tr wire:key="client-{{ $client->id }}">
                             <td>
-                                <a href="{{ route('clients.edit', $client) }}" wire:navigate class="font-medium hover:underline">{{ $client->name }}</a>
-                                <div class="text-xs text-slate-500">
+                                <a href="{{ route('clients.edit', $client) }}" wire:navigate class="font-medium text-slate-900 hover:underline dark:text-slate-100">{{ $client->name }}</a>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">
                                     {{ $client->timezone }} · {{ $client->currency }}
                                     @if (! $client->is_active) · {{ __('inactive') }} @endif
                                     @if ($client->is_demo) · {{ __('demo') }} @endif
@@ -74,7 +74,7 @@
                                         @endif
                                     @endforeach
                                     @if ($counts->sum() === 0)
-                                        <span class="v-badge bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">{{ __('All good') }}</span>
+                                        <span class="v-badge v-tone-emerald"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>{{ __('All good') }}</span>
                                     @endif
                                 </a>
                             </td>
@@ -83,5 +83,5 @@
                 </tbody>
             </table>
         @endif
-    </div>
+    </div></div>
 </div>

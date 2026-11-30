@@ -19,6 +19,9 @@ in one findings inbox and one daily digest.
 - **Not a reporting dashboard.** lodgely does reporting. No charts of spend
   over time, no client-facing reports.
 - **Not a CRM.** Leads live in lodgely. vigilo reads lead *metadata* only.
+- **Not an AI product.** vigilo calls no LLM. An external agent may read
+  findings and write about them through `AgentToolbox` (MCP / REST); it gets
+  no tool that reaches an ad platform, and never resolves a finding.
 - **Not a bid manager or automation engine.** v1 is **strictly read-only**
   towards ad platforms: it suggests, it never changes campaigns, budgets or
   keywords, and it requests read-only access only.
@@ -54,9 +57,14 @@ and Meta are called with Laravel's HTTP client (no vendor SDKs).
 | Finding lifecycle (dedupe, escalate, resolve, reopen) | `Findings/Services/FindingReconciler` |
 | User actions on findings | `Findings/Services/FindingActions` |
 | Digest, critical mails, webhooks | `app/Domain/Notifications`, `app/Mail`, `Jobs/DeliverWebhook` |
+| What an AI agent may do (the only place) | `app/Domain/Agent/AgentToolbox` |
+| MCP endpoint (JSON-RPC, hand-written) / REST v1 | `Agent/Mcp/McpServer`, `Http/Controllers/Agent/*`, `routes/agent.php` |
+| API tokens (hashed, scoped) | `Models/ApiToken`, `Agent/Enums/ApiTokenScope`, `Http/Middleware/AuthenticateApiToken` |
+| Agent output | `Models/FindingAnalysis`, `Models/ClientBriefing`; actor on `finding_events.api_token_id` |
 | Daily run orchestration | `Runs/RunManager` + `Jobs/SyncClientData`, `Jobs/RunClientChecks` |
 | Schedule | `routes/console.php` |
 | UI | `app/Livewire/*`, `resources/views/livewire/*` |
+| Design tokens + building blocks | `resources/css/app.css` (`brand-*`, `v-*` utilities), `resources/views/components/*` |
 | Translations | `lang/de.json` (UI strings, English source), `lang/{en,de}/{checks,findings,evidence,mock}.php` |
 | Visibility seam | `Client::scopeVisibleTo()`, `Finding::scopeVisibleTo()` |
 | Docker | `Dockerfile`, `docker-compose.yml`, `docker/` |
@@ -116,6 +124,18 @@ via `LandingPageProbeService`) → `RunClientChecks` (`CheckRunner` builds a
   lodgely.
 - Money columns are `decimal`; dates for "yesterday" / month-to-date are
   computed in the client's timezone (`Client::now()`, `ClientSnapshot::today()`).
+- **Design system = lodgely's, with a teal accent.** Slate surfaces,
+  `rounded-xl` cards with `shadow-sm`, ring-inset pills, sticky blurred top
+  bar, `max-w-[1400px]`. Build pages from the `v-*` utilities (`v-card`,
+  `v-btn-*`, `v-input`, `v-table`, `v-badge` + one `v-tone-*`, `v-menu`,
+  `v-note-*`) and the Blade components; accent colour is `brand-*`, never a
+  raw `teal-*`. A pill always needs a tone (`v-badge` alone has a
+  currentColor ring).
+- **Agent rules live in `AgentToolbox`, not in the doors.** MCP and REST
+  only translate. New agent abilities need: a scope, a method there, a tool
+  definition in `McpServer::tools()`, a REST route, tests for the refusals,
+  and a line in `docs/AGENTS.md`. Agent text is free text in the agent's
+  language and is always rendered with `<x-ai-label>`.
 - Small, focused commits with a clear message.
 
 ## Hard rules
@@ -123,6 +143,8 @@ via `LandingPageProbeService`) → `RunClientChecks` (`CheckRunner` builds a
 1. **v1 is read-only towards ad platforms.** No mutate calls, no write
    scopes, GET-only for Meta, `googleAds:search` only for Google. Tests
    assert this; do not weaken them.
+   The same holds for AI agents: no agent tool may call an ad platform, and
+   `resolve` stays a people-only action (`AgentApiTest` asserts the tool list).
 2. **Never store lead PII.** No column for names, emails, phone numbers,
    free-text answers, IPs or click ids. New lead fields go through the
    `LeadMetadata` allow-list and must be metadata.
@@ -186,5 +208,10 @@ npm run build                   # assets
   never by status alone: lodgely's duplicate flag also excludes a lead.
   lodgely's reporting uses the same rule (`Lead::scopeCountable()` there;
   ROADMAP → *Shared with vigilo*, V6), so numbers agree across both tools.
+- **A person's decision wins over an agent's.** `Finding::statusEvent()`
+  (latest status-changing event) tells who set the current status;
+  `AgentToolbox::statusChangeBlocked()` refuses when it was a user. Any new
+  status-changing event type must be added to
+  `FindingEventType::statusChangingValues()`, or that rule goes blind.
 - **The demo flag survives removal** (`AppSetting demo.seeded_at`), so
   `vigilo:demo:remove` is not undone by the next container start.

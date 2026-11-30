@@ -11,6 +11,7 @@ use App\Domain\Runs\RunManager;
 use App\Enums\Platform;
 use App\Livewire\Concerns\ChecksOperator;
 use App\Models\Client;
+use App\Models\ClientBriefing;
 use App\Models\Finding;
 use App\Models\Run;
 use Illuminate\Contracts\View\View;
@@ -115,7 +116,7 @@ class Inbox extends Component
 
         return Finding::query()
             ->visibleTo($user)
-            ->with('client')
+            ->with(['client', 'analysis', 'statusEvent'])
             ->when($this->client !== '', fn (Builder $q) => $q->where('client_id', (int) $this->client))
             ->when($this->severity !== '', fn (Builder $q) => $q->where('severity', $this->severity))
             ->when($this->check !== '', fn (Builder $q) => $q->where('check_key', $this->check))
@@ -137,11 +138,24 @@ class Inbox extends Component
         $counts = Finding::query()->visibleTo($user)->where('status', FindingStatus::Open->value)
             ->selectRaw('severity, count(*) as n')->groupBy('severity')->toBase()->pluck('n', 'severity');
 
+        // How far an AI agent got: active findings with a current analysis.
+        $active = Finding::query()->visibleTo($user)->whereIn('status', [FindingStatus::Open->value, FindingStatus::Acknowledged->value]);
+        $analysed = (clone $active)->whereHas('analysis', fn (Builder $a) => $a
+            ->whereColumn('finding_analyses.severity', 'findings.severity')
+            ->whereColumn('finding_analyses.finding_opened_at', '>=', 'findings.opened_at'))->count();
+
         return view('livewire.findings.inbox', [
+            'activeTotal' => $active->count(),
+            'analysed' => $analysed,
+            // Filtering by one client shows the agent's briefing for it.
+            'briefing' => $this->client !== ''
+                ? ClientBriefing::query()->whereHas('client', fn (Builder $c) => $c->visibleTo($user))
+                    ->with(['client', 'apiToken'])->where('client_id', (int) $this->client)->first()
+                : null,
             'findings' => $this->query()->orderBySeverity()->orderByDesc('opened_at')->paginate(25),
             'clients' => Client::query()->visibleTo($user)->orderBy('name')->get(['id', 'name']),
             'checks' => app(CheckRegistry::class)->keys(),
-            'severities' => Severity::cases(),
+            'severities' => array_map(Severity::from(...), Severity::orderedValues()),
             'platforms' => Platform::cases(),
             'statuses' => FindingStatus::cases(),
             'counts' => $counts,

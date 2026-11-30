@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\AdPlatforms\Http\ResilientHttp;
 use App\Domain\Checks\CheckRegistry;
+use App\Http\Middleware\AuthenticateApiToken;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\User;
@@ -60,6 +61,10 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by(strtolower((string) $request->input('email')).'|'.$request->ip()),
             Limit::perMinute(20)->by($request->ip()),
         ]);
+
+        // Per token, not per IP: an agent behind a shared egress must not starve another.
+        RateLimiter::for('agent', fn (Request $request) => Limit::perMinute((int) config('vigilo.agent.rate_limit', 120))
+            ->by($request->attributes->get(AuthenticateApiToken::ATTRIBUTE)?->id ?: $request->ip()));
 
         RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
     }

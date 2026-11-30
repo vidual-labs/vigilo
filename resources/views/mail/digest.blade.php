@@ -1,6 +1,6 @@
 @include('mail.partials.layout-start')
 @php($total = array_sum($digest['counts']))
-<h1 style="font-size:18px;margin:0 0 6px;">{{ __('Daily digest') }}</h1>
+<h1 style="font-size:20px;font-weight:600;margin:0 0 6px;color:#0f172a;">{{ __('Daily digest') }}</h1>
 <p style="margin:0 0 16px;font-size:14px;color:#334155;">
     @if ($total === 0)
         {{ __('All clear: no open findings across :count clients.', ['count' => $digest['clients_total']]) }}
@@ -11,6 +11,23 @@
         ]) }}
     @endif
 </p>
+@if (count($digest['briefings'] ?? []) > 0)
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:18px;background:#f0fdfa;border:1px solid #ccfbf1;border-radius:10px;">
+        <tr><td style="padding:14px 16px;">
+            <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#0f766e;">{{ __('AI briefing') }}</div>
+            @foreach ($digest['briefings'] as $briefing)
+                <div style="margin-top:10px;font-size:14px;">
+                    <a href="{{ route('clients.edit', $briefing->client_id) }}" style="color:#0f172a;text-decoration:none;font-weight:600;">{{ $briefing->client->name }}:</a>
+                    <span style="color:#334155;">{{ $briefing->headline }}</span>
+                    @if (! empty($briefing->priorities[0]['title']))
+                        <div style="margin-top:2px;font-size:13px;color:#475569;">{{ __('First') }}: {{ $briefing->priorities[0]['title'] }}</div>
+                    @endif
+                </div>
+            @endforeach
+            <div style="margin-top:10px;font-size:12px;color:#64748b;">{{ __('Written by an AI agent. Check it against the evidence before acting.') }}</div>
+        </td></tr>
+    </table>
+@endif
 @foreach ($digest['groups'] as $severity => $findings)
     @if (count($findings) > 0)
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:12px;">
@@ -24,6 +41,6 @@
     @endif
 @endforeach
 <p style="margin:18px 0 0;">
-    <a href="{{ route('findings.index') }}" style="display:inline-block;background:#0f766e;color:#ffffff;padding:9px 16px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">{{ __('Open the findings inbox') }}</a>
+    <a href="{{ route('findings.index') }}" style="display:inline-block;background:#0f172a;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;">{{ __('Open the findings inbox') }}</a>
 </p>
 @include('mail.partials.layout-end')

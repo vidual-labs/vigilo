@@ -150,12 +150,13 @@ class FindingReconciler
     }
 
     /** @param array<string, mixed> $data */
-    public function event(Finding $finding, FindingEventType $type, ?CarbonImmutable $at = null, array $data = [], ?int $userId = null): void
+    public function event(Finding $finding, FindingEventType $type, ?CarbonImmutable $at = null, array $data = [], ?int $userId = null, ?int $apiTokenId = null): void
     {
         FindingEvent::query()->create([
             'finding_id' => $finding->id,
             'type' => $type,
             'user_id' => $userId,
+            'api_token_id' => $apiTokenId,
             'data' => $data ?: null,
             'created_at' => $at ?? now(),
         ]);

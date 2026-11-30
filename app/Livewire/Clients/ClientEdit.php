@@ -244,9 +244,16 @@ class ClientEdit extends Component
         return $slug;
     }
 
+    /** An operator can throw away what an agent wrote; the agent may write it again. */
+    public function discardBriefing(): void
+    {
+        $this->authorizeOperator();
+        $this->client?->briefing()->delete();
+    }
+
     public function render(): View
     {
-        $this->client?->load(['connections', 'leadSource', 'monitoredUrls']);
+        $this->client?->load(['connections', 'leadSource', 'monitoredUrls', 'briefing.apiToken', 'briefing.client']);
 
         return view('livewire.clients.edit', [
             'timezones' => \DateTimeZone::listIdentifiers(),

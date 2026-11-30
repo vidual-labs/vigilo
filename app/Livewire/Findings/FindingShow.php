@@ -40,9 +40,16 @@ class FindingShow extends Component
         $actions->reopen($this->finding, $this->authorizeOperator());
     }
 
+    /** An operator can throw away what an agent wrote; the agent may write it again. */
+    public function discardAnalysis(): void
+    {
+        $this->authorizeOperator();
+        $this->finding->analysis()->delete();
+    }
+
     public function render(): View
     {
-        $this->finding->refresh()->load(['client', 'events.user', 'acknowledgedBy', 'resolvedBy']);
+        $this->finding->refresh()->load(['client', 'events.user', 'events.apiToken', 'analysis.apiToken', 'statusEvent', 'acknowledgedBy', 'resolvedBy']);
 
         return view('livewire.findings.show', [
             'snoozeDays' => FindingActions::SNOOZE_DAYS,
