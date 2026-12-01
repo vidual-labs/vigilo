@@ -1,17 +1,21 @@
 <?php
 
+use App\Http\Middleware\AuthenticateApiToken;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // Agent endpoints (/mcp, /api/v1): stateless, token-authenticated.
+        then: fn () => Route::middleware('api')->group(base_path('routes/agent.php')),
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Caddy (and any proxy on a private network) sets X-Forwarded-*.
@@ -21,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [SetLocale::class]);
         $middleware->alias([
             'active' => EnsureUserIsActive::class,
+            'api.token' => AuthenticateApiToken::class,
             'password.changed' => EnsurePasswordChanged::class,
         ]);
         $middleware->redirectGuestsTo('/login');

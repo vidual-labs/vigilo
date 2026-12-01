@@ -1,7 +1,7 @@
 <div>
     <x-page-header :title="__('Checks')" :subtitle="__('Install-wide defaults. Every client can override them on its settings page; empty fields use the built-in default shown in grey.')" />
 
-    <div class="grid gap-4 lg:grid-cols-3">
+    <div class="grid gap-5 lg:grid-cols-3">
         <form wire:submit="save" class="lg:col-span-2">
             <x-card :title="__('Watchdog checks')">
                 @include('livewire.partials.check-form')
@@ -13,11 +13,11 @@
             </x-card>
         </form>
 
-        <div class="space-y-4">
+        <div class="space-y-5">
             <x-card :title="__('Runs')" :description="__('The daily run fetches every client, runs all checks and sends the digest. Scheduled at :time.', ['time' => $schedule])">
                 <x-slot:actions>
                     @if ($this->canOperate())
-                        <button type="button" wire:click="runNow" class="v-btn-secondary px-2 py-1 text-xs">{{ __('Run now') }}</button>
+                        <button type="button" wire:click="runNow" class="v-btn-secondary v-btn-sm">{{ __('Run now') }}</button>
                     @endif
                 </x-slot:actions>
                 <ul class="space-y-2 text-sm">
@@ -25,9 +25,9 @@
                         <li class="border-b border-slate-100 pb-2 last:border-0 dark:border-slate-800">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-medium">#{{ $run->id }} · {{ $run->trigger->label() }}{{ $run->client ? ' · '.$run->client->name : '' }}</span>
-                                <span class="text-xs text-slate-500"><x-time :at="$run->started_at" /></span>
+                                <span class="text-xs text-slate-500 dark:text-slate-400"><x-time :at="$run->started_at" /></span>
                             </div>
-                            <div class="text-xs text-slate-500">
+                            <div class="text-xs text-slate-500 dark:text-slate-400">
                                 {{ $run->status->label() }}
                                 @if ($run->finished_at) · {{ $run->started_at->diffInSeconds($run->finished_at) }} s @endif
                                 @if ($run->stats)
@@ -36,7 +36,7 @@
                             </div>
                         </li>
                     @empty
-                        <li class="text-slate-500">{{ __('No runs yet.') }}</li>
+                        <li class="text-slate-500 dark:text-slate-400">{{ __('No runs yet.') }}</li>
                     @endforelse
                 </ul>
             </x-card>

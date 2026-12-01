@@ -24,6 +24,7 @@ Sibling of [lodgely](https://github.com/vidual-labs/lodgely) (lead intake),
 - [Connecting Meta Ads](#connecting-meta-ads)
 - [lodgely integration](#lodgely-integration)
 - [Webhooks](#webhooks)
+- [AI agents](#ai-agents)
 - [Commands](#commands)
 - [Running in production](#running-in-production)
 - [Privacy & GDPR notes for self-hosters](#privacy--gdpr-notes-for-self-hosters)
@@ -85,10 +86,18 @@ markers, in the reader's language), immediate mails for new critical
 findings found outside the daily run, and outgoing **HMAC-signed webhooks**
 (n8n, Make, Slack-compatible `text` field).
 
+**AI agents (optional)** — an external LLM agent can work through the
+findings over **MCP** or a small **REST API**: it explains each finding,
+recommends next steps, writes a briefing per client (shown on the client
+page and in the digest) and, with a triage token, acknowledges or snoozes
+with a written reason. vigilo calls no AI itself, an operator's decision
+always wins, and an agent can neither resolve a finding nor reach an ad
+platform. See [AI agents](#ai-agents).
+
 **Everything else** — clients with budgets, monitored URLs and per-client
 check overrides; connections page with *Test* and *Fetch now* and a fetch
 log; check settings; users (operator / viewer); profile; EN + DE everywhere;
-dark/light mode; per-user language; **mock mode with demo data on by
+dark/light mode in the same design system as lodgely (teal accent instead of blue); per-user language; **mock mode with demo data on by
 default**, so a fresh install shows realistic clients and findings at once.
 
 ## Quick start (Docker)
@@ -364,6 +373,12 @@ All settings come from `.env` (fully commented in
 | `VIGILO_RETENTION_METRICS_DAYS` | `400` | Daily ad metrics. |
 | `VIGILO_RETENTION_LEADS_DAYS` | `400` | Lead metadata. |
 | `VIGILO_RETENTION_RESOLVED_FINDINGS_DAYS` | `365` | Resolved findings. |
+| `VIGILO_AGENT_API_ENABLED` | `true` | The MCP endpoint and REST API for AI agents. Off = both answer 404. Nothing can connect without a token either way. |
+| `VIGILO_AGENT_LANGUAGE` | `APP_LOCALE` | Language agents are asked to write in. |
+| `VIGILO_AGENT_MAX_SNOOZE_DAYS` | `7` | Longest snooze an agent may set. |
+| `VIGILO_AGENT_SNOOZE_CRITICAL` | `false` | Let agents snooze critical findings (they can always acknowledge them). |
+| `VIGILO_AGENT_RATE_LIMIT` | `120` | Agent requests per minute and token. |
+| `VIGILO_AGENT_DIGEST_DELAY_MINUTES` | `0` | Wait this long after the scheduled run before sending the digest, so an agent can write its briefings first. |
 
 ### Google Ads
 
@@ -519,6 +534,28 @@ reject if expected != X-Vigilo-Signature, or |now − timestamp| > 300 s
 
 Failed deliveries are retried twice (after 30 s and 5 min).
 
+## AI agents
+
+*Settings → AI agents & API* creates tokens and shows ready-to-paste
+commands. Connect any MCP client to `POST /mcp`:
+
+```bash
+claude mcp add --transport http vigilo https://vigilo.example.com/mcp \
+  --header "Authorization: Bearer vgl_…"
+```
+
+Then run the built-in prompt `work_through_findings`. The agent gets six
+tools — `list_clients`, `list_findings`, `get_finding`,
+`save_finding_analysis`, `save_client_briefing`, `set_finding_status` —
+limited by the token's scopes (`findings:read`, `findings:analyze`,
+`findings:triage`). The same operations exist as REST under `/api/v1`.
+
+What an agent can never do: reach an ad platform, see lead data, resolve a
+finding, or change a finding an operator has decided on. Finding texts, ad
+names and URLs do go to the agent's AI provider — pick one you may share
+client data with. The full guide, the rules and a cron example are in
+[docs/AGENTS.md](docs/AGENTS.md).
+
 ## Commands
 
 Always run them inside the container: `docker compose exec app php artisan …`
@@ -599,12 +636,14 @@ app/
                    ThresholdResolver, CheckRunner, LandingPages/ (probers)
     Findings/      FindingReconciler (dedupe/escalate/resolve/reopen), FindingActions
     Notifications/ Notifier, DigestBuilder, WebhookDispatcher (HMAC)
+    Agent/         AgentToolbox (what an AI agent may do), Mcp/McpServer (JSON-RPC)
     Runs/          RunManager: batch of [SyncClientData → RunClientChecks] per client, then digests
     Demo/          DemoSeeder
   Jobs/            queue jobs (sync, checks, digests, webhook delivery)
   Livewire/        UI pages
 config/vigilo.php  every vigilo setting and the check defaults
-docs/              LODGELY-CONTRACT.md
+docs/              LODGELY-CONTRACT.md, AGENTS.md
+routes/agent.php   /mcp and /api/v1 (token auth, stateless)
 docker/            entrypoint, PHP/FPM config, Caddyfile
 ```
 

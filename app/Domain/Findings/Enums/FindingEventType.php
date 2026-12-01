@@ -15,6 +15,22 @@ enum FindingEventType: string
     case ReopenedManually = 'reopened_manual';
     case Resolved = 'resolved';
     case Notified = 'notified';
+    /** An AI agent saved or replaced its analysis. */
+    case Analyzed = 'analyzed';
+
+    /**
+     * Events that put a finding into a status. The latest one tells who
+     * decided on the current status (see Finding::statusEvent()).
+     *
+     * @return list<string>
+     */
+    public static function statusChangingValues(): array
+    {
+        return [
+            self::Opened->value, self::Reopened->value, self::Acknowledged->value, self::Snoozed->value,
+            self::Unsnoozed->value, self::ReopenedManually->value, self::Resolved->value,
+        ];
+    }
 
     public function label(): string
     {
@@ -29,6 +45,7 @@ enum FindingEventType: string
             self::ReopenedManually => __('Reopened'),
             self::Resolved => __('Resolved'),
             self::Notified => __('Notification sent'),
+            self::Analyzed => __('AI analysis saved'),
         };
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Findings\Enums\FindingEventType;
 use App\Domain\Findings\Enums\FindingStatus;
 use App\Domain\Findings\Enums\Severity;
 use App\Enums\Platform;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property Severity $severity
@@ -61,6 +63,41 @@ class Finding extends Model
     public function events(): HasMany
     {
         return $this->hasMany(FindingEvent::class)->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * What an AI agent wrote about this finding, if anything.
+     *
+     * @return HasOne<FindingAnalysis, $this>
+     */
+    public function analysis(): HasOne
+    {
+        return $this->hasOne(FindingAnalysis::class);
+    }
+
+    /**
+     * The event that put the finding into its current status. Tells who
+     * decided: a user, an agent (api_token_id) or vigilo itself (neither).
+     *
+     * @return HasOne<FindingEvent, $this>
+     */
+    public function statusEvent(): HasOne
+    {
+        return $this->hasOne(FindingEvent::class)->ofMany(['id' => 'max'], function (Builder $query) {
+            $query->whereIn('type', FindingEventType::statusChangingValues());
+        });
+    }
+
+    /** An agent, not a person, set the current status. */
+    public function statusSetByAgent(): bool
+    {
+        return $this->statusEvent?->api_token_id !== null;
+    }
+
+    /** A person set the current status; agents must leave it alone. */
+    public function statusSetByUser(): bool
+    {
+        return $this->statusEvent?->user_id !== null;
     }
 
     /** @return BelongsTo<User, $this> */

@@ -100,7 +100,9 @@ class RunManager
         ])->save();
 
         if ($run->send_digest) {
-            SendDigests::dispatch($run->id);
+            // Optionally wait for an AI agent to write its briefings first.
+            $delay = max(0, (int) config('vigilo.agent.digest_delay_minutes'));
+            SendDigests::dispatch($run->id)->delay($delay > 0 ? now()->addMinutes($delay) : null);
         }
     }
 }

@@ -1,5 +1,7 @@
 <div>
-    <a href="{{ route('clients.index') }}" wire:navigate class="mb-3 inline-block text-sm text-slate-500 hover:underline">← {{ __('All clients') }}</a>
+    <a href="{{ route('clients.index') }}" wire:navigate class="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">
+        <span aria-hidden="true">←</span> {{ __('All clients') }}
+    </a>
 
     <x-page-header :title="$client?->name ?? __('New client')" :subtitle="$client ? __('Settings, budgets, lead source, landing pages and check thresholds for this client.') : __('Create the client first; connections are added on the next screen.')">
         @if ($client && $this->canOperate())
@@ -11,10 +13,14 @@
     </x-page-header>
 
     @if (! $this->canOperate())
-        <p class="mb-4 rounded-md bg-slate-100 px-3 py-2 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ __('You have read-only access.') }}</p>
+        <p class="v-note-slate mb-5">{{ __('You have read-only access.') }}</p>
     @endif
 
-    <form wire:submit="save" class="space-y-4">
+    @if ($client?->briefing)
+        <x-ai-briefing :briefing="$client->briefing" :can-discard="$this->canOperate()" class="mb-5" />
+    @endif
+
+    <form wire:submit="save" class="space-y-5">
         <x-card :title="__('General')">
             <div class="grid gap-4 md:grid-cols-2">
                 <x-field :label="__('Name')" for="name" error="name">
@@ -40,7 +46,7 @@
                     <textarea id="notes" wire:model="notes" rows="2" class="v-input" @disabled($readonly)></textarea>
                 </x-field>
                 <label class="flex items-center gap-2 text-sm">
-                    <input type="checkbox" wire:model="isActive" class="rounded border-slate-300 dark:border-slate-700" @disabled($readonly)>
+                    <input type="checkbox" wire:model="isActive" class="v-check" @disabled($readonly)>
                     {{ __('Active (inactive clients are not fetched or checked)') }}
                 </label>
             </div>
@@ -83,7 +89,7 @@
             </div>
             @if ($leadType !== '')
                 <label class="mt-3 flex items-center gap-2 text-sm">
-                    <input type="checkbox" wire:model="leadActive" class="rounded border-slate-300 dark:border-slate-700" @disabled($readonly)>
+                    <input type="checkbox" wire:model="leadActive" class="v-check" @disabled($readonly)>
                     {{ __('Fetch leads from this source') }}
                 </label>
             @endif
@@ -94,15 +100,15 @@
                 @php($source = $client->leadSource)
                 <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
                     <x-connection-status :status="$source->status" />
-                    <span class="text-slate-500">{{ __('Last success') }}: <x-time :at="$source->last_success_at" /></span>
-                    <span class="text-slate-500">{{ __('Leads stored') }}: {{ $source->leads()->count() }}</span>
+                    <span class="text-slate-500 dark:text-slate-400">{{ __('Last success') }}: <x-time :at="$source->last_success_at" /></span>
+                    <span class="text-slate-500 dark:text-slate-400">{{ __('Leads stored') }}: {{ $source->leads()->count() }}</span>
                     @if ($source->last_error)
                         <span class="text-rose-600 dark:text-rose-400">{{ \Illuminate\Support\Str::limit($source->last_error, 140) }}</span>
                     @endif
                     @if ($this->canOperate())
                         <span class="ml-auto flex gap-2">
-                            <button type="button" wire:click="testLeadSource" class="v-btn-secondary px-2 py-1 text-xs">{{ __('Test connection') }}</button>
-                            <button type="button" wire:click="fetchLeadSource" class="v-btn-secondary px-2 py-1 text-xs">{{ __('Fetch now') }}</button>
+                            <button type="button" wire:click="testLeadSource" class="v-btn-secondary v-btn-sm">{{ __('Test connection') }}</button>
+                            <button type="button" wire:click="fetchLeadSource" class="v-btn-secondary v-btn-sm">{{ __('Fetch now') }}</button>
                         </span>
                     @endif
                 </div>
@@ -124,21 +130,21 @@
     </form>
 
     @if ($client)
-        <div class="mt-4 space-y-4">
+        <div class="mt-5 space-y-5">
             <x-card :title="__('Ad connections')">
                 <x-slot:actions>
-                    <a href="{{ route('connections.index', ['client' => $client->id]) }}" wire:navigate class="v-btn-secondary px-2 py-1 text-xs">{{ __('Manage connections') }}</a>
+                    <a href="{{ route('connections.index', ['client' => $client->id]) }}" wire:navigate class="v-btn-secondary v-btn-sm">{{ __('Manage connections') }}</a>
                 </x-slot:actions>
                 @forelse ($client->connections as $connection)
                     <div class="flex flex-wrap items-center gap-2 py-1.5 text-sm">
                         <x-platform-badge :platform="$connection->platform" />
                         <span class="font-medium">{{ $connection->displayName() }}</span>
-                        <span class="text-slate-500">{{ $connection->displayAccountId() }}</span>
+                        <span class="text-slate-500 dark:text-slate-400">{{ $connection->displayAccountId() }}</span>
                         <x-connection-status :status="$connection->status" />
-                        <span class="text-xs text-slate-500">{{ __('Last success') }}: <x-time :at="$connection->last_success_at" /></span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">{{ __('Last success') }}: <x-time :at="$connection->last_success_at" /></span>
                     </div>
                 @empty
-                    <p class="text-sm text-slate-500">{{ __('No connections yet.') }}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ __('No connections yet.') }}</p>
                 @endforelse
             </x-card>
 
@@ -148,17 +154,17 @@
                         <li class="flex flex-wrap items-center gap-2 py-2 text-sm" wire:key="url-{{ $url->id }}">
                             <span @class(['break-all', 'text-slate-400 line-through' => ! $url->is_active])>{{ $url->url }}</span>
                             @if ($url->label)
-                                <span class="text-slate-500">· {{ $url->label }}</span>
+                                <span class="text-slate-500 dark:text-slate-400">· {{ $url->label }}</span>
                             @endif
                             @if ($this->canOperate())
                                 <span class="ml-auto flex gap-1">
-                                    <button type="button" wire:click="toggleUrl({{ $url->id }})" class="v-btn-ghost text-xs">{{ $url->is_active ? __('Pause') : __('Resume') }}</button>
-                                    <button type="button" wire:click="removeUrl({{ $url->id }})" wire:confirm="{{ __('Remove this URL?') }}" class="v-btn-ghost text-xs text-rose-600">{{ __('Remove') }}</button>
+                                    <button type="button" wire:click="toggleUrl({{ $url->id }})" class="v-btn-ghost v-btn-sm">{{ $url->is_active ? __('Pause') : __('Resume') }}</button>
+                                    <button type="button" wire:click="removeUrl({{ $url->id }})" wire:confirm="{{ __('Remove this URL?') }}" class="v-btn-ghost v-btn-sm text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300">{{ __('Remove') }}</button>
                                 </span>
                             @endif
                         </li>
                     @empty
-                        <li class="py-2 text-sm text-slate-500">{{ __('No monitored URLs.') }}</li>
+                        <li class="py-2 text-sm text-slate-500 dark:text-slate-400">{{ __('No monitored URLs.') }}</li>
                     @endforelse
                 </ul>
                 @if ($this->canOperate())
@@ -175,7 +181,7 @@
             </x-card>
 
             @if ($this->canOperate())
-                <x-card :title="__('Danger zone')">
+                <x-card :title="__('Danger zone')" class="border-rose-200 dark:border-rose-900/60">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <p class="text-sm text-slate-600 dark:text-slate-300">{{ __('Deleting a client removes its connections, metrics, lead metadata and findings for good.') }}</p>
                         <button type="button" wire:click="delete" wire:confirm="{{ __('Delete :name and all its data? This cannot be undone.', ['name' => $client->name]) }}" class="v-btn-danger">{{ __('Delete client') }}</button>

@@ -74,6 +74,12 @@ class Client extends Model
         return $this->hasMany(Finding::class);
     }
 
+    /** @return HasOne<ClientBriefing, $this> */
+    public function briefing(): HasOne
+    {
+        return $this->hasOne(ClientBriefing::class);
+    }
+
     /** @return HasMany<CheckSetting, $this> */
     public function checkSettings(): HasMany
     {

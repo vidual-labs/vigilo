@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\LocaleController;
+use App\Livewire\Agents\AgentSettings;
 use App\Livewire\Checks\CheckSettings;
 use App\Livewire\Clients\ClientEdit;
 use App\Livewire\Clients\ClientIndex;
@@ -40,5 +41,6 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/checks', CheckSettings::class)->name('checks.index');
         Route::get('/notifications', NotificationSettings::class)->name('notifications.index');
         Route::get('/users', UserIndex::class)->middleware('can:operate')->name('users.index');
+        Route::get('/agents', AgentSettings::class)->middleware('can:operate')->name('agents.index');
     });
 });

@@ -7,7 +7,7 @@
         </x-slot:actions>
     </x-page-header>
 
-    <div class="mb-3">
+    <div class="v-card mb-5 p-3">
         <select wire:model.live="client" class="v-input max-w-xs" aria-label="{{ __('Client') }}">
             <option value="">{{ __('All clients') }}</option>
             @foreach ($clients as $c)
@@ -17,7 +17,7 @@
     </div>
 
     @if ($editing !== null)
-        <x-card :title="$editing ? __('Edit connection') : __('Add connection')" class="mb-4">
+        <x-card :title="$editing ? __('Edit connection') : __('Add connection')" class="mb-5">
             <form wire:submit="save" class="grid gap-4 md:grid-cols-3">
                 <x-field :label="__('Client')" error="form.client_id">
                     <select wire:model="form.client_id" class="v-input" required>
@@ -53,7 +53,7 @@
                 <x-field :label="$isGoogle ? __('Refresh token override (optional)') : __('Access token override (optional)')" error="form.token" :hint="__('Leave empty to use the agency-wide token from the environment. Stored encrypted; never shown again.')">
                     <input type="password" wire:model="form.token" class="v-input" autocomplete="off">
                     @if ($editing)
-                        <label class="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" wire:model="form.clear_token" class="rounded border-slate-300"> {{ __('Remove the stored override') }}</label>
+                        <label class="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" wire:model="form.clear_token" class="v-check"> {{ __('Remove the stored override') }}</label>
                     @endif
                 </x-field>
                 @if (config('vigilo.mock_mode'))
@@ -66,7 +66,7 @@
                     </x-field>
                 @endif
                 <label class="flex items-center gap-2 text-sm md:col-span-3">
-                    <input type="checkbox" wire:model="form.is_active" class="rounded border-slate-300 dark:border-slate-700">
+                    <input type="checkbox" wire:model="form.is_active" class="v-check">
                     {{ __('Active') }}
                 </label>
                 <div class="flex gap-2 md:col-span-3">
@@ -77,12 +77,12 @@
         </x-card>
     @endif
 
-    <div class="v-card overflow-x-auto">
+    <div class="v-card overflow-hidden"><div class="overflow-x-auto">
         @if ($connections->isEmpty())
             <x-empty :title="__('No connections yet.')" :text="__('Connect a Google Ads customer or a Meta ad account to a client. The README walks through getting the credentials.')" />
         @else
             <table class="v-table">
-                <thead class="bg-slate-50 dark:bg-slate-800/50">
+                <thead>
                     <tr>
                         <th>{{ __('Client') }}</th>
                         <th>{{ __('Account') }}</th>
@@ -95,13 +95,13 @@
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                     @foreach ($connections as $connection)
                         <tr wire:key="conn-{{ $connection->id }}" @class(['opacity-60' => ! $connection->is_active])>
-                            <td class="whitespace-nowrap"><a href="{{ route('clients.edit', $connection->client) }}" wire:navigate class="hover:underline">{{ $connection->client->name }}</a></td>
+                            <td class="whitespace-nowrap"><a href="{{ route('clients.edit', $connection->client) }}" wire:navigate class="font-medium text-slate-900 hover:underline dark:text-slate-100">{{ $connection->client->name }}</a></td>
                             <td>
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <x-platform-badge :platform="$connection->platform" />
                                     <span class="font-medium">{{ $connection->displayName() }}</span>
                                 </div>
-                                <div class="text-xs text-slate-500">
+                                <div class="text-xs text-slate-500 dark:text-slate-400">
                                     {{ $connection->displayAccountId() }}
                                     @if ($connection->login_customer_id) · MCC {{ $connection->login_customer_id }} @endif
                                     @if ($connection->hasCredentialOverride()) · {{ __('own token') }} @endif
@@ -128,23 +128,23 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap text-right">
-                                <button type="button" wire:click="showLogs({{ $connection->id }})" class="v-btn-ghost text-xs">{{ __('Log') }}</button>
+                                <button type="button" wire:click="showLogs({{ $connection->id }})" class="v-btn-ghost v-btn-sm">{{ __('Log') }}</button>
                                 @if ($this->canOperate())
-                                    <button type="button" wire:click="test({{ $connection->id }})" wire:loading.attr="disabled" class="v-btn-ghost text-xs">{{ __('Test') }}</button>
-                                    <button type="button" wire:click="fetchNow({{ $connection->id }})" class="v-btn-ghost text-xs">{{ __('Fetch now') }}</button>
-                                    <button type="button" wire:click="edit({{ $connection->id }})" class="v-btn-ghost text-xs">{{ __('Edit') }}</button>
-                                    <button type="button" wire:click="toggle({{ $connection->id }})" class="v-btn-ghost text-xs">{{ $connection->is_active ? __('Pause') : __('Resume') }}</button>
-                                    <button type="button" wire:click="delete({{ $connection->id }})" wire:confirm="{{ __('Delete this connection and its stored metrics?') }}" class="v-btn-ghost text-xs text-rose-600">{{ __('Delete') }}</button>
+                                    <button type="button" wire:click="test({{ $connection->id }})" wire:loading.attr="disabled" class="v-btn-ghost v-btn-sm">{{ __('Test') }}</button>
+                                    <button type="button" wire:click="fetchNow({{ $connection->id }})" class="v-btn-ghost v-btn-sm">{{ __('Fetch now') }}</button>
+                                    <button type="button" wire:click="edit({{ $connection->id }})" class="v-btn-ghost v-btn-sm">{{ __('Edit') }}</button>
+                                    <button type="button" wire:click="toggle({{ $connection->id }})" class="v-btn-ghost v-btn-sm">{{ $connection->is_active ? __('Pause') : __('Resume') }}</button>
+                                    <button type="button" wire:click="delete({{ $connection->id }})" wire:confirm="{{ __('Delete this connection and its stored metrics?') }}" class="v-btn-ghost v-btn-sm text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300">{{ __('Delete') }}</button>
                                 @endif
                             </td>
                         </tr>
                         @if ($logsFor === $connection->id)
                             <tr wire:key="logs-{{ $connection->id }}">
-                                <td colspan="6" class="bg-slate-50 dark:bg-slate-800/40">
-                                    <div class="mb-2 text-xs font-semibold uppercase text-slate-500">{{ __('Fetch log') }}</div>
+                                <td colspan="6" class="bg-slate-50 dark:bg-slate-800/60">
+                                    <div class="mb-2 v-eyebrow">{{ __('Fetch log') }}</div>
                                     @forelse ($logs as $log)
                                         <div class="flex flex-wrap gap-x-3 py-0.5 font-mono text-xs">
-                                            <span class="text-slate-500">{{ $log->started_at->setTimezone(config('vigilo.timezone'))->format('Y-m-d H:i:s') }}</span>
+                                            <span class="text-slate-500 dark:text-slate-400">{{ $log->started_at->setTimezone(config('vigilo.timezone'))->format('Y-m-d H:i:s') }}</span>
                                             <span class="w-16">{{ $log->kind }}</span>
                                             <span @class(['w-14', 'text-emerald-700 dark:text-emerald-400' => $log->status === 'success', 'text-rose-600 dark:text-rose-400' => $log->status !== 'success'])>{{ $log->status }}</span>
                                             <span class="w-20">HTTP {{ $log->http_status ?? '—' }}</span>
@@ -153,7 +153,7 @@
                                             <span class="text-rose-600 dark:text-rose-400">{{ $log->error }}</span>
                                         </div>
                                     @empty
-                                        <div class="text-xs text-slate-500">{{ __('Not fetched yet.') }}</div>
+                                        <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('Not fetched yet.') }}</div>
                                     @endforelse
                                 </td>
                             </tr>
@@ -162,5 +162,5 @@
                 </tbody>
             </table>
         @endif
-    </div>
+    </div></div>
 </div>

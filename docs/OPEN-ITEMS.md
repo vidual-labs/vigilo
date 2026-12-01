@@ -44,6 +44,9 @@ Do not reopen these without the owner (Richard).
 | **Default UI language English**; German complete; per-user language. German uses the formal "Sie". | `APP_LOCALE`, `lang/de.json` |
 | **First admin password:** generated when `ADMIN_PASSWORD` is empty, printed once, must be changed at first login. A weak or default password stops the start. | `vigilo:admin:ensure` |
 | **v1 is read-only towards ad platforms; no lead PII; landing pages GET only.** | CLAUDE.md → Hard rules |
+| **The LLM is connected from outside, not built in** (owner, 2026-11-30): an external agent works through the findings over MCP / REST; vigilo calls no AI provider and needs no AI key. | `app/Domain/Agent`, docs/AGENTS.md |
+| **An agent may explain, brief and change status** (owner, 2026-11-30) — within limits: acknowledge / snooze only, with a reason; never resolve; never a finding an operator decided on; no snooze of critical findings and at most 7 days by default. | `AgentToolbox::setStatus()`; CLAUDE.md → Gotchas |
+| **vigilo uses lodgely's design system with its own (teal) accent** (owner, 2026-11-30). Every screen, the auth pages and the mails. | `resources/css/app.css`; CLAUDE.md → Conventions |
 | **License AGPL-3.0-or-later.** lodgely stays GPL-3.0-only; the two only talk over HTTP. | LICENSE |
 
 ---
@@ -169,12 +172,32 @@ All check thresholds are educated guesses (see `config/vigilo.php`). Review them
 - **Landing-page prober** against real sites: redirects, TLS expiry read with peer verification off, sites that block unknown user agents or HEAD-like behaviour.
 - **SMTP delivery** of the digest with a real mail server (only log/array mailers were exercised).
 
+### AI agents (VG-20, built 2026-11-30)
+- **Not yet run with a real MCP client.** The endpoint was exercised with
+  raw JSON-RPC requests (handshake, every tool, every refusal) and is
+  covered by `AgentApiTest`; connect Claude Code once and run
+  `work_through_findings` against the demo data before relying on it.
+- **Nothing starts the agent.** The operator schedules it (cron example in
+  docs/AGENTS.md) and sets `VIGILO_AGENT_DIGEST_DELAY_MINUTES`. Open
+  question **Q-16:** add a `run.finished` webhook event so n8n or a script
+  can start the agent exactly when the run ends? (Needs a third
+  subscription flag on webhook endpoints.)
+- **Bearer tokens only.** MCP clients that can connect only with OAuth
+  (claude.ai custom connectors) cannot use the endpoint. **Q-17:** worth
+  adding OAuth?
+- **Q-18 · Should the triage limits be editable in the UI?** They are
+  `.env` values today (`VIGILO_AGENT_MAX_SNOOZE_DAYS`,
+  `VIGILO_AGENT_SNOOZE_CRITICAL`).
+- **Larastan was not run on this change** (the sandbox could not download
+  phpstan); CI runs it — fix what it reports.
+
 ### Known limitations / risks
 - **Lead times are lodgely's import times** until lodgely LG-3: `submitted_at` is when lodgely ingested the lead. A backlog imported into lodgely at once (e.g. a newly connected OpenFlow form) lands on the import day in vigilo's lead counts and cost per lead.
 - **Meta insights** are fetched synchronously (40 days × campaigns, `time_increment=1`). Very large accounts may need Meta's async report jobs.
 - **Landing pages** are probed sequentially (max 50 URLs per client, 10 s timeout each). A slow client run can take minutes; the job timeout is 900 s.
 - **Spend without leads** works on daily spend data, so its "last N hours" window is approximate (complete days plus today so far).
 - **Google** has no read-only OAuth scope; vigilo's read-only guarantee is in code (a test asserts no `mutate`), not in the token.
+- **AI agents send finding content to a third party** (the agent's AI provider): titles, evidence, ad names, URLs, client names. No lead PII exists to send. Documented in docs/AGENTS.md and on the settings page; the self-hoster decides which provider is acceptable.
 - **Webhook and monitored URLs** are entered by operators and fetched from the server (SSRF surface, documented in SECURITY.md). Restrict egress if that matters.
 
 ### Release and operations

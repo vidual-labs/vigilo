@@ -9,6 +9,25 @@ user-facing change gets an entry under **Unreleased**.
 
 ### Added
 
+- **AI agents can work through the findings.** An external LLM agent
+  connects to the new **MCP endpoint** (`POST /mcp`) or the **REST API**
+  (`/api/v1`) with a token from *Settings → AI agents & API* and can: read
+  findings with their evidence, save an **analysis** per finding (summary,
+  likely cause, next steps, confidence), save a **briefing** per client
+  (which findings belong together, what to do first) and — with a triage
+  token — **acknowledge or snooze** with a written reason. Analyses show on
+  the finding and in the inbox, briefings on the client page, in the inbox
+  when filtered by client, and in the daily digest; all marked "AI agent"
+  and discardable. vigilo calls no AI itself. An operator's decision always
+  wins, an agent never resolves a finding, cannot snooze a critical one
+  (default) or longer than 7 days, and has no way to reach an ad platform.
+  Tokens are stored as SHA-256 hashes with scopes `findings:read`,
+  `findings:analyze`, `findings:triage`. New variables `VIGILO_AGENT_*`
+  (see README). Guide: `docs/AGENTS.md`. Needs `php artisan migrate` (runs
+  on container start).
+- **The finding history names who acted**: a user, an AI agent (with its
+  reason) or vigilo itself.
+
 - **`vigilo:user:password EMAIL`** sets a user's password from the command
   line: asked for twice without echo (so `$` needs no quoting and nothing
   lands in the shell history), or generated with `--generate` and changed at
@@ -25,6 +44,16 @@ user-facing change gets an entry under **Unreleased**.
   migrate` (runs on container start).
 
 ### Changed
+
+- **New interface, matched to lodgely.** vigilo now uses lodgely's design
+  system — sticky top bar with a *Settings* menu (Notifications, AI agents &
+  API, Users), light/dark and EN/DE pill switches, rounded cards, ring pills
+  with status dots — with its own teal accent and a new logo and
+  favicon. The findings inbox has labelled filters and plain per-severity
+  counts that filter on click; the finding page has a header card and a
+  timeline history; sign-in pages and the digest and alert mails
+  follow the same look. No function was removed. The theme switch is now
+  light/dark (a browser without a saved choice still follows the system).
 
 - **Default host ports are now 8090 (HTTP) and 8453 (HTTPS)** instead of
   8080/8443, so vigilo can run next to lodgely on one server. Existing

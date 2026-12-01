@@ -12,24 +12,24 @@
     }
 @endphp
 @if ($scalars)
-    <dl class="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+    <dl class="grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
         @foreach ($scalars as $key => $value)
-            <div class="flex flex-col border-b border-slate-100 pb-1.5 dark:border-slate-800">
+            <div class="flex flex-col border-b border-slate-100 pb-2 dark:border-slate-800">
                 <dt class="text-xs text-slate-500 dark:text-slate-400">{{ __('evidence.'.$key) }}</dt>
-                <dd class="break-words font-medium">{{ \App\Support\Format::param($value) }}</dd>
+                <dd class="mt-0.5 font-medium break-words text-slate-900 dark:text-slate-100">{{ \App\Support\Format::param($value) }}</dd>
             </div>
         @endforeach
     </dl>
 @endif
 @foreach ($lists as $key => $rows)
-    <div class="mt-4">
+    <div class="mt-5">
         <div class="v-label">{{ __('evidence.'.$key) }}</div>
         @if (count($rows) === 0)
             <p class="text-sm text-slate-500">—</p>
         @elseif (is_array(reset($rows)))
-            <div class="overflow-x-auto rounded-md border border-slate-200 dark:border-slate-800">
+            <div class="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-800">
                 <table class="v-table">
-                    <thead class="bg-slate-50 dark:bg-slate-800/50">
+                    <thead>
                         <tr>
                             @foreach (array_keys(reset($rows)) as $column)
                                 <th>{{ __('evidence.'.$column) }}</th>

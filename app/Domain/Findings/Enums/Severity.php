@@ -43,13 +43,23 @@ enum Severity: string
         };
     }
 
-    /** Tailwind classes for the severity pill (light + dark). */
+    /** Tone utility for the severity pill (see resources/css/app.css). */
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Info => 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200',
-            self::Warning => 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200',
-            self::Critical => 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200',
+            self::Info => 'v-tone-sky',
+            self::Warning => 'v-tone-amber',
+            self::Critical => 'v-tone-rose',
+        };
+    }
+
+    /** Solid colour for the dot in pills and counts. */
+    public function dotClasses(): string
+    {
+        return match ($this) {
+            self::Info => 'bg-sky-500',
+            self::Warning => 'bg-amber-500',
+            self::Critical => 'bg-rose-500',
         };
     }
 
