@@ -6,7 +6,7 @@ and what is wasting money — in one findings inbox and one daily digest.
 
 *vigilo* is Latin for "I keep watch".
 
-![version](https://img.shields.io/badge/version-0.1.0-0f766e) ![license](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue) ![php](https://img.shields.io/badge/PHP-8.4-777bb4)
+![version](https://img.shields.io/badge/version-0.2.0-0f766e) ![license](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue) ![php](https://img.shields.io/badge/PHP-8.4-777bb4)
 
 Sibling of [lodgely](https://github.com/vidual-labs/lodgely) (lead intake),
 [OpenFlow](https://github.com/vidual-labs/openflow) (forms) and calon (booking).
