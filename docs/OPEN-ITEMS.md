@@ -1,7 +1,8 @@
 # Open tasks and questions
 
-**State:** vigilo 0.1.0 (Phase 1, the watchdog) is merged into `main`
-(PR #1, 2026-10-20). CI is green, and `cp .env.example .env && docker
+**State:** vigilo 0.2.0 (2026-12-01) is on `main`: the watchdog (Phase 1,
+0.1.0, PR #1), the interface matched to lodgely, and the AI agent API
+(VG-20, PR #11). CI is green, and `cp .env.example .env && docker
 compose up -d` works on a fresh clone. lodgely 0.59.0 ships the
 lead-metadata API vigilo reads (**LG-15**, contract v1); lodgely 0.60.0 adds
 the Google ValueTrack id fields. This file lists everything that is still
@@ -201,7 +202,7 @@ All check thresholds are educated guesses (see `config/vigilo.php`). Review them
 - **Webhook and monitored URLs** are entered by operators and fetched from the server (SSRF surface, documented in SECURITY.md). Restrict egress if that matters.
 
 ### Release and operations
-- **Tag `v0.1.0`** on `main` and create a GitHub release from the changelog (Q-11, decided 2026-11-04, not done yet). lodgely: tag `v0.59.0` / `v0.60.0` the same way.
+- **Tag `v0.2.0`** on the release commit on `main` and publish the GitHub release (notes drafted 2026-12-01). `v0.1.0` was never tagged, so the changelog's `v0.1.0` links are dead until it is tagged too (at merge commit `b69b31f`, PR #1) — owner's call. lodgely: tag `v0.59.0` / `v0.60.0` the same way.
 - Backups are documentation only (VG-17).
 
 ### Roadmap

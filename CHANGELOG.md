@@ -7,6 +7,8 @@ user-facing change gets an entry under **Unreleased**.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Added
 
 - **AI agents can work through the findings.** An external LLM agent
@@ -208,5 +210,6 @@ First release: the watchdog (Phase 1).
 - The test suite refuses to run against anything but in-memory SQLite, so
   `php artisan test` inside a production container cannot touch live data.
 
-[Unreleased]: https://github.com/vidual-labs/vigilo/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/vidual-labs/vigilo/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/vidual-labs/vigilo/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/vidual-labs/vigilo/releases/tag/v0.1.0

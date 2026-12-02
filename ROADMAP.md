@@ -17,7 +17,7 @@ Effort: **S** ≈ days, **M** ≈ 1–2 weeks, **L** ≈ several weeks.
 |---|---|---|---|
 | 1 | Watchdog | VG-1 – VG-6 | shipped in 0.1.0 |
 | 2 | Lead-quality miner | VG-7 – VG-12 | planned |
-| 3 | Operator comfort | VG-13 – VG-17, VG-20 | VG-20 shipped (unreleased), rest planned |
+| 3 | Operator comfort | VG-13 – VG-17, VG-20 | VG-20 shipped in 0.2.0, rest planned |
 | 4 | Client portal | VG-18, VG-19 | later |
 
 Cross-repo dependency: **X-V1** (the lodgely lead-metadata API, contract in
@@ -193,7 +193,7 @@ produce *qualified* leads.
 - Scheduled `pg_dump` into the storage volume with retention, plus restore
   docs; the app key is included (encrypted with a passphrase).
 
-### VG-20 · AI agents work through the findings · shipped (unreleased)
+### VG-20 · AI agents work through the findings · shipped in 0.2.0
 An external LLM agent reads findings over MCP (`POST /mcp`) or REST
 (`/api/v1`), writes an analysis per finding and a briefing per client, and
 may acknowledge or snooze within fixed limits. vigilo itself calls no AI.

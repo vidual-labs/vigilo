@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "vidual-labs/vigilo",
     "type": "project",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "vigilo - a self-hosted ads watchdog for agencies running Google Ads and Meta Ads for B2B lead-gen clients.",
     "keywords": ["vigilo", "google-ads", "meta-ads", "monitoring", "watchdog", "laravel", "livewire", "self-hosted"],
     "license": "AGPL-3.0-or-later",
