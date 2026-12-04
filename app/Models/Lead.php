@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Lead metadata. Never add a column for names, contact details or answers:
- * the README's privacy section and CLAUDE.md promise self-hosters that vigilo
+ * docs/PRIVACY.md and CLAUDE.md promise self-hosters that vigilo
  * does not hold lead PII.
  */
 class Lead extends Model

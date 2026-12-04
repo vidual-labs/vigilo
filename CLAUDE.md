@@ -1,6 +1,8 @@
 # Working notes for Claude / future maintainers
 
-A concise orientation (the README is the full reference). It exists to keep
+A concise orientation. The README is a short overview; the full reference
+is split into guides under `docs/` (INSTALL, CONFIGURATION, AD-PLATFORMS,
+CHECKS, LODGELY, WEBHOOKS, AGENTS, PRIVACY, DEVELOPMENT). It exists to keep
 contributors — human or AI — on the architectural rails, and to record the
 gotchas that already cost time once.
 
@@ -106,7 +108,8 @@ via `LandingPageProbeService`) → `RunClientChecks` (`CheckRunner` builds a
    title or label is missing in either language.
 6. **Demo** (optional but nice): a mock scenario in `MockScenarios` and a
    demo client in `DemoSeeder` that triggers it.
-7. **Docs:** README *Features* table, CHANGELOG under *Unreleased*.
+7. **Docs:** the table in `docs/CHECKS.md`, the check list in the README,
+   CHANGELOG under *Unreleased*.
 
 ## Conventions
 
@@ -153,9 +156,13 @@ via `LandingPageProbeService`) → `RunClientChecks` (`CheckRunner` builds a
    `LeadMetadata` allow-list and must be metadata.
 3. **Landing-page checks never submit forms** — GET requests only.
 4. **Every user-facing change gets a CHANGELOG entry under "Unreleased".**
-5. **Keep README.md and CLAUDE.md in sync with the code** (features, env
-   vars, commands, architecture), and **docs/OPEN-ITEMS.md in sync with
-   reality**: remove what is done, add what is newly open.
+5. **Keep README.md, the guides in `docs/` and CLAUDE.md in sync with the
+   code** (features in the README, env vars and commands in
+   `docs/CONFIGURATION.md`, architecture in `docs/DEVELOPMENT.md`), and
+   **docs/OPEN-ITEMS.md in sync with reality**: remove what is done, add
+   what is newly open. Keep the README short: detail goes into a guide.
+   Retake a screenshot (`docs/screenshots/`, demo data, 1280 px wide at 2×)
+   when the screen it shows changes.
 6. **EN + DE strings for all UI text** (`TranslationsTest` enforces it).
 7. **Tests for every check** (unit tests on fixture data) and for every
    adapter (HTTP fakes + fixtures).

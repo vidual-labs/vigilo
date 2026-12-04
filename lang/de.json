@@ -55,7 +55,6 @@
     "Completed": "Abgeschlossen",
     "Completed with errors": "Mit Fehlern abgeschlossen",
     "Confirm password": "Passwort bestätigen",
-    "Connect a Google Ads customer or a Meta ad account to a client. The README walks through getting the credentials.": "Einem Kunden ein Google-Ads-Konto oder ein Meta-Werbekonto zuordnen. Das README erklärt, wie man an die Zugangsdaten kommt.",
     "Connection deleted with its stored metrics.": "Verbindung samt gespeicherter Kennzahlen gelöscht.",
     "Connection saved. Use “Test” to check the credentials.": "Verbindung gespeichert. Mit „Testen“ die Zugangsdaten prüfen.",
     "Connection works: :name": "Verbindung funktioniert: :name",
@@ -382,5 +381,6 @@
     "AI briefing": "KI-Briefing",
     "First": "Zuerst",
     ":done of :total analysed by an AI agent": ":done von :total von einem KI-Agenten analysiert",
-    ":count client briefing|:count client briefings": ":count Kunden-Briefing|:count Kunden-Briefings"
+    ":count client briefing|:count client briefings": ":count Kunden-Briefing|:count Kunden-Briefings",
+    "Connect a Google Ads customer or a Meta ad account to a client. docs/AD-PLATFORMS.md walks through getting the credentials.": "Einem Kunden ein Google-Ads-Konto oder ein Meta-Werbekonto zuordnen. docs/AD-PLATFORMS.md erklärt, wie man an die Zugangsdaten kommt."
 }

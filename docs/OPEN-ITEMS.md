@@ -26,7 +26,7 @@ Do not reopen these without the owner (Richard).
 
 | Decision | Where it shows |
 |---|---|
-| **Ad-platform credentials come from `.env` in each tool.** vigilo's `VIGILO_GOOGLE_ADS_*` / `VIGILO_META_ADS_ACCESS_TOKEN` mirror lodgely's `LODGELY_*` names so the values can be copied. lodgely does **not** hand out tokens over an API. | README → configuration; LODGELY-CONTRACT → "Not proposed" |
+| **Ad-platform credentials come from `.env` in each tool.** vigilo's `VIGILO_GOOGLE_ADS_*` / `VIGILO_META_ADS_ACCESS_TOKEN` mirror lodgely's `LODGELY_*` names so the values can be copied. lodgely does **not** hand out tokens over an API. | docs/CONFIGURATION.md; LODGELY-CONTRACT → "Not proposed" |
 | **Leads carry `has_gclid` only.** No click id (gclid/gbraid/wbraid/fbclid) is ever sent to or stored by vigilo. | `LeadMetadata`, contract, privacy notes |
 | **Client key in contract v1 = slug of lodgely's `client_name`** until lodgely LG-4 ships a Client model (Q-2 a, confirmed 2026-10-20). A rename in lodgely breaks the key; *connection health* shows it. | Contract → "Client identity"; T-L3 |
 | **The vigilo ↔ lodgely interface has its own section, mirrored in both ROADMAPs** (Q-1 b, confirmed 2026-10-20). The OpenFlow ↔ lodgely section stays untouched. | ROADMAP → *Shared with vigilo* (both repos) |
