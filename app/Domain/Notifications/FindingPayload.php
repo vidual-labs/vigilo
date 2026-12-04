@@ -4,7 +4,7 @@ namespace App\Domain\Notifications;
 
 use App\Models\Finding;
 
-/** JSON shape of a finding in webhook payloads (stable; documented in README). */
+/** JSON shape of a finding in webhook payloads (stable; documented in docs/WEBHOOKS.md). */
 final class FindingPayload
 {
     /** @return array<string, mixed> */

@@ -27,7 +27,7 @@ return [
     'connection_health' => [
         'name' => 'Connection health',
         'description' => 'Whether vigilo can still read the account: authentication, last successful fetch, Meta token expiry and account status.',
-        'advice' => 'Re-authorise the account or renew the token (README: Connecting Google Ads / Meta). A disabled or unsettled ad account has to be fixed in the platform\'s billing or account settings.',
+        'advice' => 'Re-authorise the account or renew the token (see docs/AD-PLATFORMS.md). A disabled or unsettled ad account has to be fixed in the platform\'s billing or account settings.',
         'fields' => [
             'stale_hours' => 'Warn after (hours without data)',
             'stale_critical_hours' => 'Critical after (hours)',

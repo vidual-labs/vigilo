@@ -22,7 +22,7 @@ possible, crediting you unless you prefer otherwise.
 - **Read-only towards ad platforms.** vigilo only reads from Google Ads
   (`googleAds:search`) and Meta (GET requests with `ads_read`). A finding
   that vigilo can change a campaign, budget or keyword is a vulnerability.
-- **No lead PII.** vigilo stores lead metadata only (see README → *Privacy*).
+- **No lead PII.** vigilo stores lead metadata only (see [docs/PRIVACY.md](docs/PRIVACY.md)).
   Any path by which a lead's name, email address, phone number, free-text
   answer, IP address or click id ends up in vigilo's database is a
   vulnerability.

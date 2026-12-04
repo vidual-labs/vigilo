@@ -7,6 +7,13 @@ user-facing change gets an entry under **Unreleased**.
 
 ## [Unreleased]
 
+### Changed
+
+- **Shorter README with screenshots.** The README is now an overview with
+  screenshots of the app; the install guide, configuration reference, ad
+  platform setup, checks, lodgely integration, webhooks, privacy notes and
+  development notes moved to their own files under `docs/`.
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

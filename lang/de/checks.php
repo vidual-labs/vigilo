@@ -27,7 +27,7 @@ return [
     'connection_health' => [
         'name' => 'Verbindungsstatus',
         'description' => 'Ob vigilo das Konto noch lesen kann: Anmeldung, letzter erfolgreicher Abruf, Ablauf des Meta-Tokens und Kontostatus.',
-        'advice' => 'Konto neu autorisieren oder Token erneuern (README: Google Ads / Meta verbinden). Ein gesperrtes oder unbezahltes Werbekonto muss in den Abrechnungs- bzw. Kontoeinstellungen der Plattform behoben werden.',
+        'advice' => 'Konto neu autorisieren oder Token erneuern (siehe docs/AD-PLATFORMS.md). Ein gesperrtes oder unbezahltes Werbekonto muss in den Abrechnungs- bzw. Kontoeinstellungen der Plattform behoben werden.',
         'fields' => [
             'stale_hours' => 'Warnung nach (Stunden ohne Daten)',
             'stale_critical_hours' => 'Kritisch nach (Stunden)',

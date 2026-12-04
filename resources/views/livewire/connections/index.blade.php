@@ -79,7 +79,7 @@
 
     <div class="v-card overflow-hidden"><div class="overflow-x-auto">
         @if ($connections->isEmpty())
-            <x-empty :title="__('No connections yet.')" :text="__('Connect a Google Ads customer or a Meta ad account to a client. The README walks through getting the credentials.')" />
+            <x-empty :title="__('No connections yet.')" :text="__('Connect a Google Ads customer or a Meta ad account to a client. docs/AD-PLATFORMS.md walks through getting the credentials.')" />
         @else
             <table class="v-table">
                 <thead>
