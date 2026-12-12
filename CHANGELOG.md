@@ -9,6 +9,13 @@ user-facing change gets an entry under **Unreleased**.
 
 ### Changed
 
+- **vigilo is now licensed under the PolyForm Noncommercial License 1.0.0**
+  instead of the GNU AGPL-3.0-or-later. Noncommercial use stays free;
+  running vigilo for a business needs a commercial license from vidual
+  (vidual.org). Versions up to and including 0.2.0 remain available under
+  the AGPL. The footer now reads "Source available · PolyForm
+  Noncommercial", and `LICENSE` carries a non-binding ethical use
+  statement and a license grant for contributions.
 - **Shorter README with screenshots.** The README is now an overview with
   screenshots of the app; the install guide, configuration reference, ad
   platform setup, checks, lodgely integration, webhooks, privacy notes and
