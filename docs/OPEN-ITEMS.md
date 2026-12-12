@@ -48,7 +48,7 @@ Do not reopen these without the owner (Richard).
 | **The LLM is connected from outside, not built in** (owner, 2026-11-30): an external agent works through the findings over MCP / REST; vigilo calls no AI provider and needs no AI key. | `app/Domain/Agent`, docs/AGENTS.md |
 | **An agent may explain, brief and change status** (owner, 2026-11-30) — within limits: acknowledge / snooze only, with a reason; never resolve; never a finding an operator decided on; no snooze of critical findings and at most 7 days by default. | `AgentToolbox::setStatus()`; CLAUDE.md → Gotchas |
 | **vigilo uses lodgely's design system with its own (teal) accent** (owner, 2026-11-30). Every screen, the auth pages and the mails. | `resources/css/app.css`; CLAUDE.md → Conventions |
-| **License AGPL-3.0-or-later.** lodgely stays GPL-3.0-only; the two only talk over HTTP. | LICENSE |
+| **License PolyForm Noncommercial 1.0.0** (owner, 2026-12-12), like lodgely, felt, OpenFlow and calon: noncommercial use is free, commercial use needs a license from vidual. Versions up to 0.2.0 stay AGPL-3.0-or-later. Contributions come with a license grant to vidual labs (preamble in `LICENSE`). | LICENSE |
 
 ---
 

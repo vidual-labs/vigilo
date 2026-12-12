@@ -27,7 +27,7 @@
         <div class="mx-auto flex max-w-[1400px] flex-col gap-1 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:justify-between sm:gap-3 sm:px-6 lg:px-8">
             <span>vigilo — {{ __('The ads watchdog for agencies') }} · {{ __('Read-only towards ad platforms') }}</span>
             <span class="inline-flex items-center gap-2">
-                <span>{{ __('Open source') }} · AGPL-3.0-or-later</span>
+                <span>{{ __('Source available') }} · PolyForm Noncommercial</span>
                 <span class="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
                 <span class="font-mono tabular-nums">v{{ config('vigilo.version') }}</span>
             </span>

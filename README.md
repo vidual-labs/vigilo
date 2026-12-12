@@ -6,7 +6,7 @@ and what is wasting money — in one findings inbox and one daily digest.
 
 *vigilo* is Latin for "I keep watch".
 
-![version](https://img.shields.io/badge/version-0.2.0-0f766e) ![license](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue) ![php](https://img.shields.io/badge/PHP-8.4-777bb4)
+![version](https://img.shields.io/badge/version-0.2.0-0f766e) ![license](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue) ![php](https://img.shields.io/badge/PHP-8.4-777bb4)
 
 ![The findings inbox: open findings across all clients, critical first](docs/screenshots/findings.png)
 
@@ -96,8 +96,33 @@ updates, follow [docs/INSTALL.md](docs/INSTALL.md).
 | [Development](docs/DEVELOPMENT.md) | architecture, local setup, tests ([maintainer guide](CLAUDE.md)) |
 | [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Open items](docs/OPEN-ITEMS.md) · [Security](SECURITY.md) | |
 
+## Ethical use
+
+vigilo is an advertising tool. We ask, as a non-binding ethical request,
+that you do **not** use vigilo for clients in:
+
+- **Weapons and armaments**
+- **Fossil-fuel energy** (extraction, refining, distribution, generation)
+- **Internal-combustion / fossil-fuel passenger vehicles** — electric
+  vehicles, bicycles and public transit are explicitly fine.
+
+This is a request from the maintainers, not a legal restriction and not
+part of the license terms. See the preamble in [LICENSE](LICENSE) for the
+full statement.
+
 ## License
 
-vigilo is free software under the [GNU Affero General Public License v3.0
-or later](LICENSE). If you run a modified version for others over a
-network, you must offer them its source code.
+vigilo is source available under the [PolyForm Noncommercial License
+1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
+([LICENSE](LICENSE)). You may run, study, change and share it for any
+noncommercial purpose, including personal use, research, and use by
+charities, schools and public bodies.
+
+**Commercial use needs a license from vidual.** That includes running
+vigilo for a business, agency or client work. Get in touch at
+[vidual.org](https://vidual.org).
+
+Versions up to and including 0.2.0 were published under the GNU
+AGPL-3.0-or-later and remain available under those terms. Contributions
+are accepted under a short license grant to vidual labs, so they can ship
+under both licenses; see [LICENSE](LICENSE).
